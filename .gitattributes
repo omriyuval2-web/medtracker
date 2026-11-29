@@ -1,0 +1,6 @@
+# Keep line endings as they are in the project (LF), whatever the computer's git settings
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.pdf binary
+*.png binary
