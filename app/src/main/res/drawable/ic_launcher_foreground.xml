@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A capsule on the adaptive-icon canvas (108dp, safe zone is the central 66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:rotation="-45" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M42,40 h24 a14,14 0 0 1 0,28 h-24 a14,14 0 0 1 0,-28 z" />
+        <path
+            android:fillColor="#C5CAE9"
+            android:pathData="M54,40 h12 a14,14 0 0 1 0,28 h-12 z" />
+    </group>
+</vector>

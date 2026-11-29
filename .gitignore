@@ -1,0 +1,26 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+# Signing keys never live in this project
+*.jks
+*.keystore
+
+# Firebase settings for this household's project: kept private
+google-services.json
+
+# Built apps go in GitHub Releases, not the code
+*.apk
+*.aab
+
+# Mock-up screenshots taken while designing
+/screenshots/
+
+# OneDrive temporary files
+.tmp.driveupload/

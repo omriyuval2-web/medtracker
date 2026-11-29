@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every UI string lives here so the wording can be reviewed in one place.
+  Wording rules (from the spec): statuses describe a comparison with rules the user set, never a
+  judgement. Never use: safe/unsafe, allowed/permitted, OK to give, too soon, next dose,
+  recommended/correct dose, overdose/max exceeded, missed dose.
+-->
+<resources>
+    <string name="app_name">MedTracker</string>
+
+    <!-- Common -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_back">Back</string>
+    <string name="action_next">Next</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_ok">OK</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_set">Set</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="loading">Loading…</string>
+    <string name="error_number">Enter a number</string>
+    <string name="error_name_required">Enter a name</string>
+    <string name="empty_value">(empty)</string>
+
+    <!-- About (exact text required by the spec) -->
+    <string name="about_title">About</string>
+    <string name="about_text">This app records what you enter and compares it with rules you set. It does not provide medical advice.</string>
+    <string name="action_fold">Fold</string>
+    <string name="action_unfold">Unfold</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_whats_new">What\'s new</string>
+    <string name="whatsnew_3_18">• Schedules are grouped by recipient, with a recipient filter (remembered on this phone)\n• Remind me can be turned on from a schedule\'s grid on Today\n• The Household tab is now called Settings\n• A new medication can be added while making a schedule\n• Record offers \"Make a schedule…\" for a medication with no schedule</string>
+    <string name="whatsnew_3_17">• Today: each group and dose is coloured by its state (due, recorded, missed, skipped)\n• Doses still to give stay at the top of their group; the rest follow in the order they were handled\n• Appearance: light, dark or the phone\'s setting, per phone</string>
+    <string name="whatsnew_3_16">• Choose whose doses are in your day-end review: \"Just for you\" on each recipient\'s Home and page, or in Notifications</string>
+    <string name="whatsnew_3_15">• Schedules for once every few days (with a single dose, no day parts to choose)\n• Dose reminders stay until the doses are recorded or skipped, with a Skip button</string>
+    <string name="whatsnew_3_14">• Today shows the whole day: doses without a schedule appear in their day part, in time order</string>
+    <string name="whatsnew_3_13">• A day always has three parts: Morning, Midday and Evening, the same for every schedule
+• Recording after a missed dose asks whether it is the missed dose or the current one</string>
+    <string name="whatsnew_3_12">• Your own reminder times per day part, and an own time per medication from any \"Remind me\"\n• Medication page: one recipient at a time for default doses, rules folded, clearer rule labels\n• Archived moved next to Delete; per-recipient status only for recipients who had it\n• Recording a group on Home lights it up before it moves to its place\n• Version and this list in About</string>
+    <string name="whatsnew_3_11">• Missed groups also go to the top of Today until handled</string>
+    <string name="whatsnew_3_10">• Groups due now go to the top of Today</string>
+    <string name="whatsnew_3_9">• Dose pictures shown in front of the name wherever a dose is listed</string>
+    <string name="whatsnew_3_8">• Medications can be set for specific recipients\n• \"Show all\" in the medication list\n• New medication suggests a matching existing one</string>
+    <string name="whatsnew_3_7">• Medication icons and dose pictures</string>
+    <string name="whatsnew_3_6">• Relationship rules between two medications (replacing type rules)</string>
+    <string name="whatsnew_3_5">• \"Now\" and \"x min ago\" follow the live clock</string>
+    <string name="whatsnew_3_4">• Custom time opens on the time first, date one tap away</string>
+    <string name="whatsnew_3_3">• New record time picker with a big clock</string>
+    <string name="whatsnew_3_2">• Optional emoji for recipients</string>
+    <string name="whatsnew_3_1">• Reminders per day part\n• Today lines open into the schedule grid</string>
+    <string name="whatsnew_3_0">• Notifications: schedule reminders, last call, day-end review, quiet hours, rule-clear alerts</string>
+    <string name="whatsnew_2_0">• Schedules, Today on Home, pips, chip order, day-end review</string>
+    <string name="whatsnew_1_4">• Default dose unit per recipient fixed</string>
+    <string name="whatsnew_1_3">• Household unit list</string>
+    <string name="whatsnew_1_2">• Deleting recipients, medications and entries</string>
+    <string name="whatsnew_1_1">• Sync fixes and a sync problem banner</string>
+    <string name="whatsnew_1_0">• First version</string>
+
+    <!-- Offline -->
+    <string name="offline_banner">Offline · last synced %1$s · entries from other devices may be missing</string>
+    <string name="offline_banner_never">Offline · not synced yet · entries from other devices may be missing</string>
+    <string name="offline_rule_note">Offline · last synced %1$s · entries from other devices may be missing, so these checks may not include them.</string>
+
+    <!-- Sync problems reported by Firebase -->
+    <string name="sync_problem">Sync problem (%1$s), retrying: %2$s</string>
+
+    <!-- Sign in -->
+    <string name="signin_title">Household Medication Tracker</string>
+    <string name="signin_body">Sign in with your Google account to see your household\'s shared records.</string>
+    <string name="signin_button">Sign in with Google</string>
+    <string name="signin_failed">Sign-in did not complete: %1$s</string>
+    <string name="signin_no_account">No Google account was chosen. Add a Google account to this phone in Settings, then try again.</string>
+
+    <!-- Household setup -->
+    <string name="setup_title">Set up your household</string>
+    <string name="setup_looking">Looking for your household…</string>
+    <string name="setup_looking_hint">The first time, this needs an internet connection.</string>
+    <string name="setup_signed_in_as">Signed in as %1$s</string>
+    <string name="setup_no_household">No household lists %1$s as a member yet.</string>
+    <string name="setup_join_hint">To join an existing household, ask one of its members to add this exact email under Settings → Members. You will join automatically.</string>
+    <string name="setup_create_hint">Or create a new household and add the other members yourself.</string>
+    <string name="setup_name_label">Household name</string>
+    <string name="setup_name_default">Our household</string>
+    <string name="setup_create_button">Create household</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_medications">Medications</string>
+    <string name="nav_household">Settings</string>
+
+    <!-- Home -->
+    <string name="home_record">+ Record</string>
+    <string name="home_record_for">+ Record for %1$s</string>
+    <string name="home_no_recipients">Add the people and pets you give medication to.</string>
+    <string name="home_add_recipient">+ Add recipient</string>
+    <string name="home_recent_title">Recorded in the last 7 days</string>
+    <string name="home_nothing_recent">Nothing recorded for %1$s in the last 7 days.</string>
+    <string name="home_last_recorded">Last recorded %1$s by %2$s · %3$s ago</string>
+    <string name="status_clear_now">No set rules would be violated now</string>
+    <string name="status_next_clear">Next time with no set-rule violations: %1$s</string>
+
+    <!-- Recipients shown on cards -->
+    <string name="kind_person">Person</string>
+    <string name="kind_pet">Pet</string>
+    <string name="recipient_age">Age %1$s</string>
+    <string name="recipient_weight_with_date">Weight %1$s (updated %2$s)</string>
+    <string name="recipient_weight">Weight %1$s</string>
+    <string name="age_years">%1$d y</string>
+    <string name="age_years_months">%1$d y %2$d m</string>
+    <string name="age_months">%1$d m</string>
+
+    <!-- Durations and times -->
+    <string name="dur_d_h">%1$d d %2$d h</string>
+    <string name="dur_h_m">%1$d h %2$d m</string>
+    <string name="dur_m">%1$d m</string>
+    <string name="dur_under_minute">under 1 m</string>
+    <string name="relative_ago">%1$s ago</string>
+    <string name="time_yesterday">Yesterday %1$s</string>
+    <string name="time_tomorrow">Tomorrow %1$s</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+
+    <!-- Record screen -->
+    <string name="record_title">Record</string>
+    <string name="record_recipient">Recipient</string>
+    <string name="record_medication">Medication</string>
+    <string name="record_choose_medication">Choose a medication</string>
+    <string name="record_change">Change</string>
+    <string name="record_dose">Dose</string>
+    <string name="record_amount">Amount</string>
+    <string name="record_unit">Unit</string>
+    <string name="record_default_dose_hint">Default dose (your setting)</string>
+    <string name="record_time">Time given</string>
+    <string name="record_time_now">Now</string>
+    <string name="record_time_minutes_ago">%1$d min ago</string>
+    <string name="record_time_custom">Custom</string>
+    <string name="record_clock_day">%1$s · %2$s</string>
+    <string name="record_change_date">Change</string>
+    <string name="record_given_by">Given by</string>
+    <string name="record_given_by_me">%1$s (me)</string>
+    <string name="record_given_by_other">Other caregiver</string>
+    <string name="record_other_name">Caregiver\'s name</string>
+    <string name="record_temperature">Temperature (°C)</string>
+    <string name="record_temperature_invalid">Enter a number with one decimal, e.g. 38.6</string>
+    <string name="record_note">Note</string>
+    <string name="record_notes_box_title">Notes for this medication</string>
+    <string name="record_duplicate_min">Recorded %1$d min ago by %2$s</string>
+    <string name="record_duplicate_now">Recorded less than 1 min ago by %1$s</string>
+    <string name="record_need_recipient">Choose a recipient</string>
+    <string name="record_need_amount">Enter a dose</string>
+    <string name="record_need_other_name">Enter the caregiver\'s name</string>
+    <string name="record_saved">Recorded</string>
+    <string name="record_no_recipients">Add a recipient first, under Settings.</string>
+
+    <!-- Rule-check panel -->
+    <string name="rules_panel_title">Would violate a set rule</string>
+    <string name="rules_all_title">All set rules</string>
+    <string name="rules_show_all">Show all set rules</string>
+    <string name="rules_hide_all">Hide other set rules</string>
+    <string name="rules_none_set">No rules set for this medication.</string>
+
+    <string name="rule_own_prev_violated">Own interval: last recorded %1$s by %2$s, %3$s ago; set rule is %4$s h → would violate set rule, no violation from %5$s</string>
+    <string name="rule_own_prev_ok">Own interval: last recorded %1$s by %2$s, %3$s ago; set rule is %4$s h → no violation</string>
+    <string name="rule_own_later_violated">Own interval: also recorded later, %1$s by %2$s; set rule is %3$s h → would violate set rule, no violation from %4$s</string>
+    <string name="rule_own_none">Own interval: not recorded before; set rule is %1$s h → no violation</string>
+    <string name="rule_cap_ok">Window cap: %1$d of max %2$d in the last %3$s h → no violation</string>
+    <string name="rule_cap_violated">Window cap: %1$d of max %2$d in the last %3$s h → would violate set rule, no violation from %4$s</string>
+
+    <string name="rule_name_interval">%1$s h between doses</string>
+    <string name="rule_name_type">%1$s h between %2$s medications</string>
+    <string name="rule_name_cap">max %1$d in %2$s h</string>
+    <string name="would_violate_named">Would violate set rule \"%1$s\" · no violation from %2$s</string>
+    <string name="would_violate_named_plain">Would violate set rule \"%1$s\"</string>
+
+    <!-- Record anyway confirmation -->
+    <string name="confirm_title">Would violate a set rule</string>
+    <string name="confirm_body">Saving with this time would violate these rules you set:</string>
+    <string name="confirm_record_anyway">Record anyway</string>
+
+    <!-- Medication picker -->
+    <string name="picker_title">Choose a medication</string>
+    <string name="picker_recent">Recent</string>
+    <string name="picker_no_type">No type</string>
+    <string name="picker_new">+ New medication</string>
+    <string name="picker_empty">No medications yet.</string>
+    <string name="picker_for">For %1$s</string>
+    <string name="picker_show_all">Show all medications (%1$d more)</string>
+    <string name="picker_show_usual">Show only %1$s\'s medications</string>
+    <string name="med_for">For %1$s</string>
+    <string name="editmed_given_title">Given to</string>
+    <string name="editmed_given_hint">Record shows this medication only for the people chosen here. Choose no one to show it for everyone.</string>
+    <string name="editmed_given_everyone">Shown for everyone</string>
+    <string name="editmed_given_only">Shown only for %1$s</string>
+    <string name="meds_row_subtitle_for">%1$s · %2$s · %3$s</string>
+    <string name="newmed_existing">Already in your list:</string>
+    <string name="newmed_existing_row">%1$s · %2$s</string>
+    <string name="newmed_also_show">Also show it for %1$s from now on</string>
+    <string name="newmed_use">Use %1$s</string>
+    <string name="newmed_or_new">Or keep typing to add a new one.</string>
+
+    <!-- New medication (short form from the record screen) -->
+    <string name="newmed_title">New medication</string>
+    <string name="newmed_dose_for">Dose for %1$s</string>
+    <string name="newmed_hint">Rules and notes are added later in Medications, where this shows \"Rules not set up\".</string>
+    <string name="newmed_new_type">+ New type</string>
+    <string name="error_name_taken">A medication with this name already exists</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="filter_recipient">Recipient</string>
+    <string name="filter_medication">Medication</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_given_by">Given by</string>
+    <string name="filter_date">Date range</string>
+    <string name="filter_flags">Recorded with a set-rule violation</string>
+    <string name="filter_all">%1$s: all</string>
+    <string name="filter_one">%1$s: %2$s</string>
+    <string name="filter_many">%1$s: %2$d</string>
+    <string name="filter_select_all">All</string>
+    <string name="range_today">Today</string>
+    <string name="range_24h">24 h</string>
+    <string name="range_7d">7 days</string>
+    <string name="range_30d">30 days</string>
+    <string name="range_custom">Custom</string>
+    <string name="range_custom_value">%1$s – %2$s</string>
+    <string name="history_summary_title">Last 24 h</string>
+    <string name="history_summary_item">%1$s ×%2$d</string>
+    <string name="history_summary_none">Nothing recorded in the last 24 h</string>
+    <string name="history_empty">No entries match these filters.</string>
+    <string name="history_row_dose_by">%1$s %2$s · given by %3$s</string>
+    <string name="history_temp">%1$s °C</string>
+    <string name="history_flag_cd">Recorded with a set-rule violation</string>
+    <string name="history_deleted">Entry deleted</string>
+
+    <!-- Entry detail -->
+    <string name="detail_title">Entry</string>
+    <string name="detail_edit_title">Edit entry</string>
+    <string name="detail_not_found">This entry is no longer available.</string>
+    <string name="detail_recipient">Recipient</string>
+    <string name="detail_medication">Medication</string>
+    <string name="detail_dose">Dose</string>
+    <string name="detail_time_given">Time given</string>
+    <string name="detail_given_by">Given by</string>
+    <string name="detail_recorded">Recorded</string>
+    <string name="detail_recorded_value">%1$s by %2$s</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_temperature">Temperature</string>
+    <string name="detail_snapshot_title">Rule check when saved</string>
+    <string name="detail_snapshot_none">No set rules would have been violated when this was saved.</string>
+    <string name="detail_recorded_anyway">Saved with Record anyway</string>
+    <string name="detail_edit_trail">Edit trail</string>
+    <string name="detail_edit_trail_empty">No edits.</string>
+    <string name="snapshot_with_ref">%1$s · measured from %2$s recorded %3$s</string>
+    <string name="snapshot_cap">%1$s · %2$d already in the window</string>
+    <string name="audit_line">%1$s changed %2$s → %3$s by %4$s · %5$s</string>
+    <string name="audit_deleted">Deleted by %1$s · %2$s</string>
+    <string name="audit_restored">Restored by %1$s · %2$s</string>
+    <string name="field_time">time</string>
+    <string name="field_amount">dose</string>
+    <string name="field_unit">unit</string>
+    <string name="field_given_by">given by</string>
+    <string name="field_note">note</string>
+    <string name="field_temperature">temperature</string>
+    <string name="detail_edit_rules_note">Editing keeps the rule check this entry was saved with.</string>
+
+    <!-- Medications screen -->
+    <string name="meds_title">Medications</string>
+    <string name="meds_tab_meds">Medications</string>
+    <string name="meds_tab_types">Types</string>
+    <string name="meds_search">Search medications</string>
+    <string name="meds_add">+ Add</string>
+    <string name="meds_rules_none">no rules</string>
+    <plurals name="meds_rules_set">
+        <item quantity="one">%d rule set</item>
+        <item quantity="other">%d rules set</item>
+    </plurals>
+    <string name="badge_rules_not_set_up">Rules not set up</string>
+    <string name="badge_archived">Archived</string>
+    <string name="meds_empty">No medications yet. Tap + Add to create one.</string>
+    <string name="meds_no_match">No medications match.</string>
+    <string name="meds_row_subtitle">%1$s · %2$s</string>
+
+    <!-- Edit medication -->
+    <string name="editmed_title_new">Add medication</string>
+    <string name="editmed_title">Edit medication</string>
+    <string name="editmed_name">Name</string>
+    <string name="editmed_type">Type</string>
+    <string name="editmed_type_none">No type</string>
+    <string name="editmed_unit">Default unit</string>
+    <string name="editmed_unit_custom">Custom…</string>
+    <string name="editmed_unit_custom_label">Custom unit</string>
+    <string name="editmed_quick_picks">Quick-pick doses (up to 4)</string>
+    <string name="editmed_quick_pick_label">Dose</string>
+    <string name="editmed_defaults_title">Default dose per recipient</string>
+    <string name="editmed_defaults_hint">Filled in when you record. Choose a recipient to see or change theirs. Empty means no prefill.</string>
+    <string name="editmed_dose_unit_default">%1$s (default)</string>
+    <string name="editmed_rules_title">Rules</string>
+    <string name="editmed_rules_each">Rules are all optional and apply to each recipient separately.</string>
+    <string name="editmed_cap_example">Example: most doses 4, within 24 hours.</string>
+    <string name="rules_summary_none">No rules set</string>
+    <string name="rules_summary">%1$s: %2$s</string>
+    <string name="rules_summary_interval">%1$s hours between doses</string>
+    <string name="rules_summary_cap">at most %1$s in %2$s hours</string>
+    <plurals name="rules_summary_rel">
+        <item quantity="one">%d relationship</item>
+        <item quantity="other">%d relationships</item>
+    </plurals>
+    <string name="editmed_dose_recipient">Recipient</string>
+    <string name="editmed_dose_for">%1$s · %2$s</string>
+    <string name="editmed_dose_none">no default</string>
+    <string name="editmed_rules_apply_note">Rule changes apply from now on. Past entries keep the rule check they were saved with.</string>
+    <string name="editmed_interval">Minimum time between doses</string>
+    <string name="editmed_hours">Hours between doses of this medication</string>
+    <string name="icon_title">Appearance (optional)</string>
+    <string name="icon_hint">A small picture shown next to the name everywhere, to help recognise it. Drawn by the app, no photo needed.</string>
+    <string name="icon_none_preview">No picture</string>
+    <string name="icon_shape">Shape</string>
+    <string name="icon_shape_none">None</string>
+    <string name="icon_shape_round">Round</string>
+    <string name="icon_shape_oval">Oval</string>
+    <string name="icon_shape_capsule">Capsule</string>
+    <string name="icon_shape_bottle">Liquid</string>
+    <string name="icon_shape_drop">Drop</string>
+    <string name="icon_size">Size</string>
+    <string name="icon_size_small">Small</string>
+    <string name="icon_size_medium">Medium</string>
+    <string name="icon_size_large">Large</string>
+    <string name="icon_color">Colour: %1$s</string>
+    <string name="icon_color_first">First half: %1$s</string>
+    <string name="icon_color_second">Second half: %1$s</string>
+    <string name="icon_color_white">White</string>
+    <string name="icon_color_yellow">Yellow</string>
+    <string name="icon_color_brown">Brown</string>
+    <string name="icon_color_pink">Pink</string>
+    <string name="icon_color_blue">Blue</string>
+    <string name="icon_color_orange">Orange</string>
+    <string name="icon_color_red">Red</string>
+    <string name="icon_color_green">Green</string>
+    <string name="icon_color_purple">Purple</string>
+    <string name="icon_color_grey">Grey</string>
+    <string name="icon_color_black">Black</string>
+    <string name="rel_title">Relationships</string>
+    <string name="rel_hint">Minimum hours between this medication and another one, for the same recipient, in either order. A relationship shows on both medications\' pages and is saved straight away.</string>
+    <string name="rel_none">No relationships.</string>
+    <string name="rel_save_first">Save this medication first, then add relationships.</string>
+    <string name="rel_row_hours">%1$s h between them</string>
+    <string name="rel_add">+ Add relationship</string>
+    <string name="rel_dialog_add">Add relationship</string>
+    <string name="rel_dialog_edit">Edit relationship</string>
+    <string name="rel_with">With medication</string>
+    <string name="rel_with_fixed">With %1$s</string>
+    <string name="rel_same_type">Same type (%1$s)</string>
+    <string name="rel_other_meds">Other medications</string>
+    <string name="rel_hours">Hours between doses of the two</string>
+    <string name="rel_remove_confirm">Remove the relationship between %1$s and %2$s? It\'s removed from both medications\' pages.</string>
+    <string name="rule_name_rel">%1$s h between this and %2$s</string>
+    <string name="rule_rel_prev_violated">Relationship with %1$s (%2$s h): %1$s last recorded %3$s → would violate set rule, no violation from %4$s</string>
+    <string name="rule_rel_prev_ok">Relationship with %1$s (%2$s h): %1$s last recorded %3$s → no violation</string>
+    <string name="rule_rel_later_violated">Relationship with %1$s (%2$s h): %1$s recorded later, %3$s → would violate set rule, no violation from %4$s</string>
+    <string name="rule_rel_none">Relationship with %1$s (%2$s h): %1$s not recorded before → no violation</string>
+    <string name="editmed_cap">Most doses in a time window</string>
+    <string name="editmed_cap_count">Most doses</string>
+    <string name="editmed_cap_hours">Within how many hours</string>
+    <string name="editmed_cap_incomplete">Fill both Most doses and Within how many hours, or leave both empty.</string>
+    <string name="editmed_notes">Notes</string>
+    <string name="editmed_notes_hint">Shown prominently when recording, e.g. \"Take after food\"</string>
+    <string name="editmed_archived">Archived</string>
+    <string name="editmed_archived_hint">Hidden from Record and lists. History is kept. Changes straight away.</string>
+    <string name="editmed_delete">Delete medication</string>
+    <string name="editmed_delete_confirm_title">Delete %1$s?</string>
+    <plurals name="editmed_delete_with_history">
+        <item quantity="one">%d history entry uses this medication. Deleting it also deletes that entry.</item>
+        <item quantity="other">%d history entries use this medication. Deleting it also deletes those entries.</item>
+    </plurals>
+
+    <!-- Deleting (recipients and medications) -->
+    <string name="delete_cannot_undo">This can\'t be undone.</string>
+    <string name="delete_archive_instead">To keep the history, switch on Archived instead.</string>
+    <string name="recipient_delete">Delete recipient</string>
+    <string name="recipient_delete_title">Delete %1$s?</string>
+    <plurals name="recipient_delete_with_history">
+        <item quantity="one">%1$s has %2$d history entry. Deleting them also deletes that entry.</item>
+        <item quantity="other">%1$s has %2$d history entries. Deleting them also deletes those entries.</item>
+    </plurals>
+    <string name="detail_delete">Delete entry</string>
+    <string name="editmed_status_title">Per recipient</string>
+    <string name="editmed_status_never">Not recorded yet</string>
+    <string name="editmed_status_last">Last recorded %1$s by %2$s</string>
+
+    <!-- Units -->
+    <string name="meds_tab_units">Units</string>
+    <string name="units_add">+ Add unit</string>
+    <string name="units_hint">These units are offered wherever you choose a dose unit. A unit can only be removed when no medication uses it.</string>
+    <string name="units_empty">No units yet. Tap + Add unit.</string>
+    <string name="unit_dialog_title">New dose unit</string>
+    <string name="unit_name">Unit, e.g. capsule or scoop</string>
+    <string name="unit_exists">This unit is already in the list</string>
+    <string name="unit_not_used">Not used by any medication</string>
+    <plurals name="unit_used_by">
+        <item quantity="one">Used by %d medication</item>
+        <item quantity="other">Used by %d medications</item>
+    </plurals>
+    <string name="unit_remove_cd">Remove %1$s</string>
+    <string name="unit_removed">Removed \"%1$s\"</string>
+    <string name="unit_in_use_title">\"%1$s\" is in use</string>
+    <string name="unit_in_use_body">It can\'t be removed while these medications use it. Change their unit (or their default doses) first:</string>
+
+    <!-- Types -->
+    <string name="types_add">+ Add type</string>
+    <string name="types_empty">No types yet.</string>
+    <string name="type_dialog_new">New type</string>
+    <string name="type_dialog_edit">Edit type</string>
+    <string name="type_name">Name</string>
+    <string name="type_offer_temperature">Offer temperature</string>
+    <string name="type_offer_temperature_hint">Shows an optional Temperature (°C) field when recording.</string>
+    <string name="type_temp_on">Offers temperature</string>
+    <string name="type_delete_in_use">Medications use this type, so it can\'t be deleted.</string>
+    <string name="type_default_fever">Fever/pain</string>
+    <string name="type_default_antibiotic">Antibiotic</string>
+    <string name="type_default_antihistamine">Antihistamine</string>
+    <string name="type_default_other">Other</string>
+
+    <!-- Household -->
+    <string name="household_title">Settings</string>
+    <string name="household_name">Household name</string>
+    <string name="household_members">Members</string>
+    <string name="household_member_you">%1$s (you)</string>
+    <string name="household_member_pending">Has not signed in yet</string>
+    <string name="household_add_member_label">Add member by Google email</string>
+    <string name="household_email_invalid">Enter a valid email</string>
+    <string name="household_email_exists">Already a member</string>
+    <string name="household_remove_member_title">Remove %1$s?</string>
+    <string name="household_remove_member_body">They will lose access to this household\'s records.</string>
+    <string name="household_recipients">Recipients</string>
+    <string name="household_add_recipient">+ Add recipient</string>
+    <string name="household_archived_suffix">%1$s (archived)</string>
+    <string name="household_signed_in_as">Signed in as %1$s</string>
+
+    <!-- Recipient edit -->
+    <string name="recipient_title_new">Add recipient</string>
+    <string name="recipient_title">Edit recipient</string>
+    <string name="recipient_name">Name</string>
+    <string name="recipient_kind">Kind (for the icon only)</string>
+    <string name="recipient_colour">Colour</string>
+    <string name="recipient_initials">Initials (optional)</string>
+    <string name="recipient_emoji">Emoji (optional)</string>
+    <string name="recipient_emoji_hint">Shown in the circle instead of the initials. The name is always shown next to it.</string>
+    <string name="recipient_emoji_other">Or type any emoji</string>
+    <string name="recipient_dob">Date of birth (optional)</string>
+    <string name="recipient_dob_none">Not set</string>
+    <string name="recipient_weight_label">Weight (optional), e.g. 18 kg</string>
+    <string name="recipient_weight_updated">Weight updated %1$s</string>
+    <string name="recipient_archived">Archived</string>
+    <string name="recipient_archived_hint">Hidden from pickers, kept in history.</string>
+    <string name="recipient_display_only_note">Age and weight are shown for reference only and are never used in any rule or calculation.</string>
+    <string name="recipient_colour_cd">Colour %1$d</string>
+    <!-- ===== Phase 2: schedules ===== -->
+    <string name="nav_schedules">Schedules</string>
+
+    <!-- Day parts -->
+    <string name="part_morning">Morning</string>
+    <string name="part_once">Once a day</string>
+    <string name="part_midday">Midday</string>
+    <string name="part_evening">Evening</string>
+    <string name="dayparts_title">Day parts</string>
+    <string name="dayparts_hint">Windows and reminder times are shared by everyone in the household. A day has three parts, Morning, Midday and Evening, the same for every schedule. Once a day has no set time: it can be recorded any time in its window.</string>
+    <string name="dayparts_window">Window</string>
+    <string name="dayparts_reminder">Reminder time</string>
+    <string name="dayparts_opens">Opens %1$s</string>
+    <string name="dayparts_closes">Closes %1$s</string>
+    <string name="dayparts_reminder_value">Reminder %1$s</string>
+    <string name="dayparts_reset">Reset to defaults</string>
+    <string name="dayparts_saved">Day parts saved</string>
+    <string name="dayparts_fix">Fix these before saving:</string>
+    <string name="dayparts_problem_morning_window">Morning must open before it closes.</string>
+    <string name="dayparts_problem_midday_window">Midday must open before it closes.</string>
+    <string name="dayparts_problem_evening_window">Evening must open before it closes.</string>
+    <string name="dayparts_problem_once_window">Once a day must open before it closes.</string>
+    <string name="dayparts_problem_morning_midday">Morning must close by the time Midday opens.</string>
+    <string name="dayparts_problem_midday_evening">Midday must close by the time Evening opens.</string>
+    <string name="dayparts_problem_morning_reminder">The Morning reminder time must be inside the Morning window.</string>
+    <string name="dayparts_problem_midday_reminder">The Midday reminder time must be inside the Midday window.</string>
+    <string name="dayparts_problem_evening_reminder">The Evening reminder time must be inside the Evening window.</string>
+    <string name="dayparts_problem_once_reminder">The Once a day reminder time must be inside its window.</string>
+    <string name="household_day_parts">Day parts</string>
+    <string name="household_day_parts_summary">Windows and reminder times for schedules</string>
+
+    <!-- Slots -->
+    <string name="slot_badge_course">Course day %1$d · %2$s</string>
+    <string name="slot_badge_ongoing">%1$s slot</string>
+    <string name="slot_long_label">%1$s · %2$s · %3$s</string>
+    <string name="schedule_deleted_name">Deleted schedule</string>
+    <string name="slot_link_none">No slot</string>
+    <string name="slot_upcoming">Upcoming · window %1$s–%2$s</string>
+    <string name="slot_due">Due now · until %1$s</string>
+    <string name="slot_recorded">Recorded %1$s by %2$s</string>
+    <string name="slot_not_recorded">Slot not recorded</string>
+    <string name="slot_left_not_recorded">Not recorded (left as is)</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_system">Phone setting</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_hint">Only on this phone. Phone setting follows your phone\'s light or dark mode.</string>
+    <string name="slot_skipped">Skipped by %1$s</string>
+    <string name="slot_skipped_reason">Skipped by %1$s: %2$s</string>
+    <string name="dose_value">%1$s %2$s</string>
+    <string name="slot_window_reminder">Window %1$s–%2$s · reminder %3$s</string>
+    <string name="legend_recorded">Recorded</string>
+    <string name="legend_not_recorded">Slot not recorded</string>
+    <string name="legend_due">Due now</string>
+    <string name="legend_upcoming">Upcoming</string>
+    <string name="legend_skipped">Skipped</string>
+    <string name="grid_day">D%1$d</string>
+
+    <!-- Home: Today -->
+    <string name="home_today_title">Today</string>
+    <string name="home_group_due">%1$s · due now</string>
+    <string name="home_group_until">%1$s · until %2$s</string>
+    <string name="home_group_window">%1$s · %2$s–%3$s</string>
+    <string name="home_line">%1$s · %2$s</string>
+    <string name="home_record_one">Record</string>
+    <string name="home_record_group">Record group</string>
+    <plurals name="home_recorded_n">
+        <item quantity="one">%d dose recorded</item>
+        <item quantity="other">%d doses recorded</item>
+    </plurals>
+    <string name="home_schedules_title">Schedules</string>
+    <string name="home_add_schedule">+ Schedule</string>
+    <string name="home_minimise_grid">Minimise</string>
+    <string name="home_reorder_hint">Long-press a name to reorder</string>
+    <string name="home_pip_cd">Has a slot due now or not recorded</string>
+    <string name="confirm_group_body">Recording these now would violate rules you set:</string>
+    <string name="confirm_group_line">%1$s: %2$s</string>
+
+    <!-- Schedule cards -->
+    <string name="course_card_title">%1$s · course</string>
+    <string name="ongoing_card_title">%1$s · ongoing</string>
+    <string name="course_card_title_every">%1$s · course, every %2$d days</string>
+    <string name="ongoing_card_title_every">%1$s · every %2$d days</string>
+    <string name="course_progress">Day %1$d of %2$d · %3$d of %4$d recorded</string>
+    <string name="course_progress_ended">Ended · %1$d of %2$d recorded</string>
+    <string name="ongoing_today">Today: %1$d of %2$d recorded</string>
+    <string name="ongoing_today_none">No slots today</string>
+    <string name="ongoing_next_dose">Next dose %1$s</string>
+    <string name="schedule_status_paused">Paused</string>
+    <string name="schedule_status_ended">Ended</string>
+    <string name="schedule_status_active">Active</string>
+    <string name="card_slot_line">%1$s slot: %2$s</string>
+    <string name="last7_title">Last 7 days</string>
+    <string name="offer_add_slot_text">Day %1$d · %2$s: slot not recorded.</string>
+    <string name="offer_add_slot">Add a slot at the end of this course</string>
+    <string name="offer_dismiss">No thanks</string>
+    <string name="offer_added">Slot added at the end of the course</string>
+
+    <!-- Schedule detail -->
+    <string name="schedule_title_course">Course · %1$s</string>
+    <string name="schedule_title_ongoing">Ongoing · %1$s</string>
+    <string name="schedule_subtitle">%1$s · %2$s</string>
+    <string name="schedule_dose_item">%1$s %2$s</string>
+    <string name="schedule_started">Starts %1$s · first slot %2$s</string>
+    <string name="schedule_not_found">This schedule is no longer available.</string>
+    <string name="schedule_current_title">Day %1$d · %2$s · %3$s</string>
+    <string name="schedule_current_due">due now</string>
+    <string name="schedule_current_next">next slot</string>
+    <string name="schedule_slots_title">Slots</string>
+    <string name="action_record">Record</string>
+    <string name="action_record_details">Record with details</string>
+    <string name="action_skip_slot">Skip slot</string>
+    <string name="action_undo_skip">Undo skip</string>
+    <string name="action_open_entry">Open entry</string>
+    <string name="action_end_course">End course early</string>
+    <string name="action_extend_day">Extend by a day</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_edit_from">Edit from a date</string>
+    <string name="action_edit_doses">Edit doses from a date</string>
+    <string name="action_end_schedule">End schedule</string>
+    <string name="end_schedule_title">End this schedule?</string>
+    <string name="end_course_title">End this course early?</string>
+    <string name="end_schedule_body">Slots that haven\'t closed yet are removed. Recorded entries stay in history, and the schedule stays in the Schedules list as ended.</string>
+    <string name="pause_body">Paused: no slots until you resume.</string>
+    <string name="schedule_extended">Course extended by a day</string>
+    <string name="schedule_paused_msg">Schedule paused</string>
+    <string name="schedule_resumed_msg">Schedule resumed</string>
+    <string name="schedule_ended_msg">Schedule ended</string>
+    <string name="skip_title">Skip this slot?</string>
+    <string name="skip_body">A skipped slot counts as done.</string>
+    <string name="skip_reason">Reason (optional)</string>
+    <string name="slot_skipped_msg">Slot skipped</string>
+
+    <!-- Schedules list -->
+    <string name="schedules_title">Schedules</string>
+    <string name="schedules_add">+ Add schedule</string>
+    <string name="schedules_showing_all">Showing everyone</string>
+    <string name="schedules_showing">Showing: %1$s</string>
+    <string name="schedules_none_for_filter">No schedules for the chosen recipients.</string>
+    <string name="record_make_schedule">Make a schedule…</string>
+    <string name="schedules_empty">No schedules yet. A schedule is a daily set of slots, one per day part, each with its own dose. Tap + Add schedule.</string>
+    <string name="schedules_active">Active</string>
+    <string name="schedules_paused">Paused</string>
+    <string name="schedules_ended">Ended</string>
+    <string name="schedules_row">%1$s · %2$s</string>
+    <plurals name="schedules_course_days">
+        <item quantity="one">Course · %d day</item>
+        <item quantity="other">Course · %d days</item>
+    </plurals>
+    <string name="schedules_ongoing">Ongoing</string>
+    <string name="schedules_ongoing_every">Ongoing · every %1$d days</string>
+    <plurals name="schedules_course_every">
+        <item quantity="one">Course · every %1$d days · %2$d dose</item>
+        <item quantity="other">Course · every %1$d days · %2$d doses</item>
+    </plurals>
+    <string name="schedules_day_parts">Day parts and reminder times</string>
+
+    <!-- Add / edit schedule -->
+    <string name="editsched_title_new">Add schedule</string>
+    <string name="editsched_title_edit">Edit from a date</string>
+    <string name="editsched_recipient">Recipient</string>
+    <string name="editsched_medication">Medication</string>
+    <string name="editsched_choose">Choose…</string>
+    <string name="editsched_parts">Day parts and doses</string>
+    <string name="editsched_parts_hint">Choose each day part this schedule uses, each with its own dose. Doses prefill from the recipient\'s default dose (your setting); fractions such as ½ are fine.</string>
+    <string name="editsched_amount">Dose</string>
+    <string name="editsched_unit">Unit</string>
+    <string name="editsched_window">Window %1$s–%2$s</string>
+    <string name="editsched_start">Start date</string>
+    <string name="editsched_first_slot">First slot</string>
+    <string name="editsched_end">End</string>
+    <string name="editsched_course">After N days (course)</string>
+    <string name="editsched_ongoing">Ongoing</string>
+    <string name="editsched_days">Number of days</string>
+    <string name="editsched_doses">Number of doses</string>
+    <string name="editsched_course_doses">After N doses (course)</string>
+    <string name="editsched_last_dose">Last dose on %1$s</string>
+    <string name="editsched_often">How often</string>
+    <string name="editsched_every_day">Every day</string>
+    <string name="editsched_every_n">Once every few days</string>
+    <string name="editsched_every_label">Every how many days</string>
+    <string name="editsched_need_every">Enter 2 days or more.</string>
+    <string name="editsched_dose">Dose</string>
+    <string name="editsched_course_total">%1$d slots in total</string>
+    <string name="editsched_from">Apply from</string>
+    <string name="editsched_from_hint">Days before this keep what they had. Recorded entries are never changed.</string>
+    <string name="editsched_course_parts_fixed">A course keeps its day parts; you can change their doses.</string>
+    <string name="editsched_need_recipient">Choose a recipient</string>
+    <string name="editsched_need_medication">Choose a medication</string>
+    <string name="editsched_need_part">Choose at least one day part</string>
+    <string name="editsched_need_dose">Enter a dose for each day part</string>
+    <string name="editsched_need_days">Enter a number of days, 1 or more</string>
+    <string name="editsched_saved">Schedule saved</string>
+
+    <!-- Day-end review -->
+    <string name="review_title">Day-end review</string>
+    <string name="review_hint">These slots were not recorded. One person\'s answers apply for everyone.</string>
+    <string name="review_item">%1$s · %2$s</string>
+    <string name="review_skip">Skip</string>
+    <string name="review_record_late">Record late</string>
+    <string name="review_leave">Leave as not recorded</string>
+    <string name="review_skip_all">Skip all</string>
+    <plurals name="review_skipped_n">
+        <item quantity="one">%d slot skipped</item>
+        <item quantity="other">%d slots skipped</item>
+    </plurals>
+
+    <!-- Record screen: slot link -->
+    <string name="record_slot_title">Schedule slot</string>
+    <string name="record_slot_auto">%1$s (window open, linked automatically)</string>
+    <string name="record_slot_none">Not linked to a slot</string>
+    <string name="record_slot_not_chosen">Outside the slot windows: you\'ll be asked which slot this belongs to.</string>
+    <string name="record_slot_change">Change</string>
+    <string name="record_missed_title">Earlier dose not recorded</string>
+    <string name="record_missed_body">%1$s\'s earlier %2$s dose today wasn\'t recorded. Which should this dose count as?</string>
+    <string name="record_missed_option">The missed %1$s dose (%2$s)</string>
+    <string name="record_missed_current">This %1$s dose (%2$s)</string>
+    <string name="record_missed_unlinked">A dose now, not linked to the schedule</string>
+    <string name="record_slot_ask_title">Which slot does this belong to?</string>
+    <string name="record_slot_ask_body">The time given is outside the windows of this medication\'s schedule.</string>
+    <string name="slot_option_none">None (not part of a schedule)</string>
+    <string name="record_slot_dose">Scheduled dose: %1$s</string>
+    <string name="record_late_hint">Recording late: set the time it was actually given.</string>
+
+    <!-- History: schedule filter -->
+    <string name="filter_schedule">Schedule</string>
+    <string name="filter_schedule_off">Off</string>
+    <string name="filter_schedule_any">Linked to any schedule</string>
+    <string name="history_slot_cd">Schedule slot</string>
+
+    <!-- Entry detail -->
+    <string name="detail_slot">Schedule slot</string>
+    <string name="detail_slot_change">Change link</string>
+    <string name="field_slot">slot</string>
+
+    <!-- Deleting with schedules -->
+    <string name="recipient_delete_schedules">These schedules will also be deleted:</string>
+    <string name="editmed_delete_blocked_title">%1$s is in a schedule</string>
+    <string name="editmed_delete_blocked_body">It can\'t be deleted while these recipients have an active or paused schedule with it. End those schedules first:</string>
+    <string name="editmed_schedules_title">Schedules</string>
+    <string name="editmed_schedules_none">Not used by any schedule.</string>
+    <string name="editmed_add_schedule">+ Add schedule</string>
+    <!-- ===== Phase 3: notifications ===== -->
+    <!-- Text patterns from the spec -->
+    <plurals name="notif_reminder">
+        <item quantity="one">%1$s · %2$s: %3$d dose not yet recorded</item>
+        <item quantity="other">%1$s · %2$s: %3$d doses not yet recorded</item>
+    </plurals>
+    <string name="notif_rule_clear">%1$s · %2$s: no set rules would be violated from now</string>
+    <string name="notif_last_call">%1$s · %2$s: %3$s slot window closes at %4$s</string>
+    <plurals name="notif_review">
+        <item quantity="one">Day-end review: %d slot not recorded today</item>
+        <item quantity="other">Day-end review: %d slots not recorded today</item>
+    </plurals>
+    <string name="notif_dose_line">%1$s %2$s %3$s</string>
+    <string name="notif_action_skip">Skip</string>
+    <string name="notif_action_record">Record</string>
+
+    <!-- Channels (shown in the phone's notification settings) -->
+    <string name="channel_reminders">Schedule reminders</string>
+    <string name="channel_rule_clear">Rule-clear alerts</string>
+    <string name="channel_last_call">Slot last call</string>
+    <string name="channel_review">Day-end review</string>
+
+    <!-- Notification settings -->
+    <string name="notif_settings_title">Notifications</string>
+    <string name="household_notifications_summary">Your reminders, last calls, day-end review and quiet hours</string>
+    <string name="notif_settings_hint">These are your own settings. Everything is off until you turn it on, and nothing here changes anyone else\'s notifications.</string>
+    <string name="notif_phone_title">This phone</string>
+    <string name="notif_phone_notifications">Notifications</string>
+    <string name="notif_phone_alarms">Alarms and reminders</string>
+    <string name="notif_phone_battery">Battery use</string>
+    <string name="notif_status_allowed">Allowed</string>
+    <string name="notif_status_not_allowed">Not allowed: nothing can be shown</string>
+    <string name="notif_status_alarms_off">Not allowed: notifications may arrive late</string>
+    <string name="notif_status_unrestricted">Unrestricted</string>
+    <string name="notif_status_optimised">Optimised: notifications may be delayed</string>
+    <string name="notif_action_allow">Allow</string>
+    <string name="notif_action_open">Open settings</string>
+    <string name="notif_action_change">Change</string>
+    <string name="notif_reminders_title">Schedule reminders</string>
+    <string name="notif_reminders_hint">Medications in the same day part come in one notification per recipient, at your time for that day part, while a dose is still due. Tap a time to give one medication its own time and a separate reminder. Reminders clear on every phone once recorded or skipped. Also on each schedule card as \"Remind me\".</string>
+    <string name="notif_reminders_none">No active or paused schedules.</string>
+    <string name="notif_last_call_title">Slot last call</string>
+    <string name="notif_last_call_hint">30 min before the window of a schedule you get reminders for closes, if its slot is still due.</string>
+    <string name="notif_review_title">Day-end review notification</string>
+    <string name="notif_review_hint">At your review time, if any of the day\'s slots are unrecorded.</string>
+    <string name="notif_review_time">Review time %1$s</string>
+    <string name="notif_review_recipients">Recipients in your review</string>
+    <string name="notif_review_recipients_hint">Applies to the review on Home and to this notification. You can also change it on each recipient\'s Home or page.</string>
+    <string name="forme_title">Just for you</string>
+    <string name="forme_review">Day-end review</string>
+    <string name="forme_review_hint">Include %1$s\'s unrecorded doses in your day-end review and its notification. Other members choose for themselves.</string>
+    <string name="notif_review_time_hint">Your review time also sets when Home starts listing the day\'s unrecorded slots for you.</string>
+    <string name="notif_quiet_title">Quiet hours</string>
+    <string name="notif_quiet_hint">Reminders, last calls and the day-end review wait until quiet hours end. Rule-clear alerts you turned on while recording still come through.</string>
+    <string name="notif_quiet_from">From %1$s</string>
+    <string name="notif_quiet_until">Until %1$s</string>
+    <string name="notif_rule_clear_title">Rule-clear alerts</string>
+    <string name="notif_rule_clear_hint">Turned on each time on the record screen, for you or all members. Moved or cancelled when a later entry of that medication, or of its type, is recorded.</string>
+    <string name="remind_me">Remind me</string>
+    <string name="remind_time_group">%1$s · with the group</string>
+    <string name="remind_time_own">%1$s · own reminder</string>
+    <string name="remind_time_back">Back to the group time</string>
+    <string name="my_times_title">My reminder times</string>
+    <string name="my_times_hint">When your reminders for each day part come. Only for you: other members keep their own. Until you change one, the household\'s time is used.</string>
+    <string name="my_times_household">Household time</string>
+    <string name="my_times_own">Your time (household: %1$s)</string>
+    <string name="my_times_reset">Reset</string>
+
+    <!-- Record screen: rule-clear opt-in -->
+    <string name="record_notify_clear">Notify when no set rules would be violated</string>
+    <string name="record_notify_clear_at">At %1$s</string>
+    <string name="record_notify_me">Me</string>
+    <string name="record_notify_all">All members</string>
+
+    <!-- First launch -->
+    <string name="battery_prompt_title">Let reminders arrive on time</string>
+    <string name="battery_prompt_body">Android may delay notifications from apps it optimises for battery. To get reminders on time, allow this app to run without battery optimisation. You can change this later under Settings → Notifications.</string>
+    <string name="battery_prompt_allow">Allow</string>
+    <string name="battery_prompt_later">Not now</string>
+</resources>

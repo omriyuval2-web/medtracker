@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// MedTracker security rules: only Google accounts listed in a household's memberEmails
+// can read or write anything in that household. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function householdPath(hid) {
+      return /databases/$(database)/documents/households/$(hid);
+    }
+
+    // For reads: the household as stored.
+    function isMember(hid) {
+      return signedIn() && myEmail() in get(householdPath(hid)).data.memberEmails;
+    }
+
+    // For writes: the household as it will be after this write or batch (so creating a
+    // household and its first records in one batch works).
+    function isMemberAfter(hid) {
+      return signedIn() && myEmail() in getAfter(householdPath(hid)).data.memberEmails;
+    }
+
+    match /households/{hid} {
+      allow get, list: if signedIn() && myEmail() in resource.data.memberEmails;
+
+      // The creator must list only themselves at first.
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.memberEmails == [myEmail()];
+
+      // Members can rename the household and add or remove members.
+      allow update: if signedIn()
+        && myEmail() in resource.data.memberEmails
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.memberEmails is list;
+
+      allow delete: if false;
+
+      // Each member writes only their own profile (name and email).
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid) && request.auth.uid == uid;
+      }
+
+      match /recipients/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      match /types/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      match /medications/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      // Relationship rules between two medications (one document per pair).
+      match /relationships/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      // Phase 2: courses and ongoing schedules.
+      match /schedules/{id} {
+        allow read: if isMember(hid);
+        allow write: if isMemberAfter(hid);
+      }
+
+      // Phase 2: shared slot answers (skipped, day-end review, add-a-slot offer).
+      // Never deleted, so every member keeps seeing the same answers.
+      match /slotStates/{key} {
+        allow read: if isMember(hid);
+        allow create, update: if isMemberAfter(hid);
+        allow delete: if false;
+      }
+
+      // Administrations are never hard-deleted; the app soft-deletes them.
+      match /administrations/{id} {
+        allow read: if isMember(hid);
+        allow create, update: if isMemberAfter(hid);
+        allow delete: if false;
+      }
+    }
+  }
+}
