@@ -6,7 +6,13 @@ I built it for my own family. We used to keep track in a WhatsApp thread ("did a
 
 > MedTracker is a personal record-keeping tool. It doesn't give medical advice: it only checks doses against rules the user entered.
 
-<!-- Screenshots go here: a row of 4–6 phone screenshots from docs/screenshots/ -->
+<p>
+  <img src="docs/screenshots/today.jpg" width="19%" alt="Home: a recipient's Today and schedules">
+  <img src="docs/screenshots/schedules.jpg" width="19%" alt="Schedules, filtered to one recipient">
+  <img src="docs/screenshots/record.jpg" width="19%" alt="Recording a dose">
+  <img src="docs/screenshots/history.jpg" width="19%" alt="Shared history">
+  <img src="docs/screenshots/medication.jpg" width="19%" alt="Editing a medication and its icon">
+</p>
 
 ## What it does
 
