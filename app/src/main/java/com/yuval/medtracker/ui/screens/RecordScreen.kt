@@ -39,6 +39,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,7 +80,8 @@ import com.yuval.medtracker.ui.GreyBox
 import com.yuval.medtracker.ui.LocalAppMessages
 import com.yuval.medtracker.ui.LocalAppViewModel
 import com.yuval.medtracker.ui.PickDateTimeDialog
-import com.yuval.medtracker.ui.TimeClock
+import com.yuval.medtracker.ui.HoldToRecordButton
+import com.yuval.medtracker.ui.fmtClock
 import com.yuval.medtracker.ui.fmtAgo
 import androidx.compose.runtime.mutableIntStateOf
 import com.yuval.medtracker.ui.RecipientAvatar
@@ -153,9 +158,7 @@ fun RecordScreen(
     var showNewMed by remember { mutableStateOf(false) }
     var showCustomTime by remember { mutableStateOf(false) }
     /** Which time button is selected: "now", minutes ago ("10"...), or "custom". */
-    var timeChoice by rememberSaveable { mutableStateOf(if (initialAt != null) "custom" else "now") }
     /** Goes up when a different time button is chosen, to make the clock ping. */
-    var clockPulse by remember { mutableIntStateOf(0) }
     var confirmLines by remember { mutableStateOf<List<RuleEngine.RuleLine>?>(null) }
     var errors by remember { mutableStateOf(setOf<String>()) }
     /** Recipient+medication pair the dose was last prefilled for. */
@@ -195,8 +198,7 @@ fun RecordScreen(
     }
 
     /** Minutes before the live clock ("10 min ago"), or 0 for Now; not used for a custom time. */
-    val offsetMs = (timeChoice.toIntOrNull() ?: 0) * 60_000L
-    val at = fixedTime ?: (now - offsetMs)
+    val at = fixedTime ?: now
     val recipientAdmins = recipient?.let { vm.adminsFor(it.id, admins) } ?: emptyList()
     val lines = if (medication != null && recipient != null) {
         RuleEngine.evaluate(medication, vm.relatedTo(medication.id, relationships), recipientAdmins, at)
@@ -234,24 +236,30 @@ fun RecordScreen(
         return NotificationPlanner.clearTimeAfter(hypo, m, vm.relatedTo(m.id, relationships), vm.adminsFor(r.id) + hypo)
     }
 
-    fun save(anyway: Boolean) {
-        val r = recipient ?: return
-        val m = medication ?: return
-        val time = fixedTime ?: (System.currentTimeMillis() - offsetMs)
+    fun finish() {
+        messages.show(context.getString(R.string.record_saved))
+        nav.popBackStack()
+    }
+
+    /** Records the dose; false if a question opened first. From the hold button the page closes after its "Recorded" pulse. */
+    fun save(anyway: Boolean, fromHold: Boolean = false): Boolean {
+        val r = recipient ?: return false
+        val m = medication ?: return false
+        val time = fixedTime ?: System.currentTimeMillis()
         // A dose earlier today was missed: the missed one, or the current slot (or none)?
         if (linkChoice == null && missedEarlier.isNotEmpty()) {
             askMissed = true
-            return
+            return false
         }
         // Outside a window: ask which slot this belongs to, or none.
         if (linkChoice == null && dueSlot == null && slotCandidates.isNotEmpty()) {
             askSlot = true
-            return
+            return false
         }
         val finalLines = RuleEngine.evaluate(m, vm.relatedTo(m.id, relationships), vm.adminsFor(r.id), time).filter { it.violated }
         if (finalLines.isNotEmpty() && !anyway) {
             confirmLines = finalLines
-            return
+            return false
         }
         val temp = parseNumber(temperature)?.let { (it * 10).roundToInt() / 10.0 }
         val givenByName = if (givenByUid == null) otherName.trim()
@@ -282,11 +290,12 @@ fun RecordScreen(
             ),
         )
         vm.selectRecipient(r.id)
-        messages.show(context.getString(R.string.record_saved))
-        nav.popBackStack()
+        if (!fromHold) finish()
+        return true
     }
 
-    fun validateAndSave() {
+    /** Checks the form before a hold starts; shows what is missing. */
+    fun validate(): Boolean {
         val e = mutableSetOf<String>()
         if (recipient == null) e += "recipient"
         if (medication == null) e += "medication"
@@ -294,7 +303,7 @@ fun RecordScreen(
         if (givenByUid == null && otherName.isBlank()) e += "other"
         if (temperature.isNotBlank() && parseNumber(temperature) == null) e += "temperature"
         errors = e
-        if (e.isEmpty()) save(anyway = false)
+        return e.isEmpty()
     }
 
     AppScreen(title = stringResource(R.string.record_title), nav = nav) { padding ->
@@ -323,23 +332,19 @@ fun RecordScreen(
                 }
             }
 
-            // 2. Medication
+            // 2. Medication: the recipient's 4 most recently given, then "Select other…".
             SectionTitle(stringResource(R.string.record_medication))
-            OutlinedCard(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MedIconLead(medication, 32.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            medication?.name ?: stringResource(R.string.record_choose_medication),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (medication == null && "medication" in errors) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurface,
-                        )
-                        type?.let { Text(it.name, style = MaterialTheme.typography.bodySmall) }
-                    }
-                    Text(stringResource(R.string.record_change), color = MaterialTheme.colorScheme.primary)
+            val recentMeds = recipientAdmins.sortedByDescending { it.givenAt }.map { it.medicationId }.distinct()
+                .mapNotNull { id -> medications.firstOrNull { it.id == id && !it.archived } }.take(4)
+            val tiles = listOfNotNull(medication?.takeIf { m -> recentMeds.none { it.id == m.id } }) + recentMeds
+            tiles.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { m -> MedTile(m, m.id == medication?.id, Modifier.weight(1f)) { medicationId = m.id } }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+            OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.record_select_other)) }
+            if (medication == null && "medication" in errors) Text(stringResource(R.string.record_choose_medication), color = MaterialTheme.colorScheme.error)
             // No schedule yet for this recipient and medication: offer to make one, filled in from this form.
             if (recipient != null && medication != null &&
                 vm.schedules.value.none { it.recipientId == recipient.id && it.medicationId == medication.id && vm.effectiveStatus(it, now) != com.yuval.medtracker.data.ScheduleStatus.ENDED }
@@ -421,6 +426,30 @@ fun RecordScreen(
                 }
             }
 
+            // Rule warning, right above the button that records.
+            if (medication != null && recipient != null && violated.isNotEmpty()) {
+                AmberBox {
+                    Text(stringResource(R.string.rules_panel_title), fontWeight = FontWeight.Bold)
+                    violated.forEach { Text(context.ruleLineText(it, at, nameOf)) }
+                    if (!online) Text(stringResource(R.string.offline_rule_note, lastSynced?.let { context.fmtTime(it) } ?: "—"), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if ("recipient" in errors) Text(stringResource(R.string.record_need_recipient), color = MaterialTheme.colorScheme.error)
+            if (initialAt != null && fixedTime == initialAt) Text(stringResource(R.string.record_late_hint), style = MaterialTheme.typography.bodySmall)
+
+            // 4. Hold the time to record (no Save button).
+            HoldToRecordButton(
+                at = at,
+                label = fixedTime?.let { stringResource(R.string.record_hold_at, fmtClock(it)) } ?: stringResource(R.string.record_hold_now),
+                onPress = { validate() },
+                onHeld = { save(anyway = false, fromHold = true) },
+                onDone = { finish() },
+            )
+            Row {
+                TextButton(onClick = { showCustomTime = true }) { Text(stringResource(R.string.record_edit_time)) }
+                if (fixedTime != null) TextButton(onClick = { fixedTime = null }) { Text(stringResource(R.string.record_back_to_now)) }
+            }
+
             // Schedule slot link
             if (medication != null && (slotCandidates.isNotEmpty() || !linkChoice.isNullOrEmpty())) {
                 SectionTitle(stringResource(R.string.record_slot_title))
@@ -442,38 +471,6 @@ fun RecordScreen(
                     }
                     TextButton(onClick = { showSlotPicker = true }) { Text(stringResource(R.string.record_slot_change)) }
                 }
-            }
-
-            // 4. Time and given by
-            SectionTitle(stringResource(R.string.record_time))
-            if (initialAt != null) Text(stringResource(R.string.record_late_hint), style = MaterialTheme.typography.bodySmall)
-            TimeClock(
-                at = at,
-                pulse = clockPulse,
-                caption = when {
-                    fixedTime != null -> if (at <= now) context.fmtAgo(at, now) else null
-                    offsetMs > 0 -> stringResource(R.string.record_time_minutes_ago, (offsetMs / 60_000).toInt())
-                    else -> stringResource(R.string.record_time_now)
-                },
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = timeChoice == "now",
-                    onClick = { if (timeChoice != "now") clockPulse++; fixedTime = null; timeChoice = "now" },
-                    label = { Text(stringResource(R.string.record_time_now)) },
-                )
-                listOf(10, 20, 30, 60).forEach { m ->
-                    FilterChip(
-                        selected = timeChoice == "$m",
-                        onClick = { if (timeChoice != "$m") clockPulse++; fixedTime = null; timeChoice = "$m" },
-                        label = { Text(stringResource(R.string.record_time_minutes_ago, m)) },
-                    )
-                }
-                FilterChip(
-                    selected = timeChoice == "custom",
-                    onClick = { showCustomTime = true },
-                    label = { Text(stringResource(R.string.record_time_custom)) },
-                )
             }
 
             GivenByField(
@@ -507,18 +504,11 @@ fun RecordScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            // 6. Rule-check panel: only when a set rule would be violated
+            // All rules, folded (the warning itself sits above the hold button).
             if (medication != null && recipient != null) {
                 val offlineNote = if (!online) {
                     stringResource(R.string.offline_rule_note, lastSynced?.let { context.fmtTime(it) } ?: "—")
                 } else null
-                if (violated.isNotEmpty()) {
-                    AmberBox {
-                        Text(stringResource(R.string.rules_panel_title), fontWeight = FontWeight.Bold)
-                        violated.forEach { Text(context.ruleLineText(it, at, nameOf)) }
-                        offlineNote?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    }
-                }
                 val others = lines.filter { !it.violated }
                 if (others.isNotEmpty() || lines.isEmpty()) {
                     TextButton(onClick = { showAllRules = !showAllRules }) {
@@ -562,12 +552,6 @@ fun RecordScreen(
                 }
             }
 
-            if ("recipient" in errors) Text(stringResource(R.string.record_need_recipient), color = MaterialTheme.colorScheme.error)
-
-            // 7. Save (never blocked)
-            Button(onClick = { validateAndSave() }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_save))
-            }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -610,7 +594,7 @@ fun RecordScreen(
     if (showCustomTime) {
         PickDateTimeDialog(
             initial = at,
-            onPicked = { fixedTime = it; timeChoice = "custom"; clockPulse++ },
+            onPicked = { fixedTime = it },
             onDismiss = { showCustomTime = false },
         )
     }
@@ -935,3 +919,23 @@ internal fun NewMedicationDialog(
 
 /** Dropdown value for "+ New type" (also used by Edit medication). */
 internal const val NEW_TYPE = "__new_type__"
+
+/** One of the recipient's recent medications on Record: icon and name; the chosen one is outlined. */
+@Composable
+private fun MedTile(m: Medication, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    Row(
+        modifier
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(if (selected) c.secondaryContainer else c.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.primary else c.outlineVariant, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MedIconLead(m, 26.dp)
+        Text(m.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2)
+    }
+}

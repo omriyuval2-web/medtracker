@@ -34,6 +34,7 @@
     <string name="action_unfold">Unfold</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_whats_new">What\'s new</string>
+    <string name="whatsnew_3_19">• Record is simpler: your 4 most recent medications as buttons, and hold the big time button for a second to record (no Save button)\n• Edit time sets another time; Back to now returns to the clock\n• Today: Record all due, and Record all due and overdue, when several doses wait</string>
     <string name="whatsnew_3_18">• Schedules are grouped by recipient, with a recipient filter (remembered on this phone)\n• Remind me can be turned on from a schedule\'s grid on Today\n• The Household tab is now called Settings\n• A new medication can be added while making a schedule\n• Record offers \"Make a schedule…\" for a medication with no schedule</string>
     <string name="whatsnew_3_17">• Today: each group and dose is coloured by its state (due, recorded, missed, skipped)\n• Doses still to give stay at the top of their group; the rest follow in the order they were handled\n• Appearance: light, dark or the phone\'s setting, per phone</string>
     <string name="whatsnew_3_16">• Choose whose doses are in your day-end review: \"Just for you\" on each recipient\'s Home and page, or in Notifications</string>
@@ -600,6 +601,13 @@
     <string name="schedules_showing_all">Showing everyone</string>
     <string name="schedules_showing">Showing: %1$s</string>
     <string name="schedules_none_for_filter">No schedules for the chosen recipients.</string>
+    <string name="record_select_other">Select other…</string>
+    <string name="record_hold_now">Hold to record now</string>
+    <string name="record_hold_at">Hold to record %1$s</string>
+    <string name="record_edit_time">Edit time</string>
+    <string name="record_back_to_now">Back to now</string>
+    <string name="home_record_all_due">Record all due (%1$d)</string>
+    <string name="home_record_all_overdue">Record all due and overdue (%1$d)</string>
     <string name="record_make_schedule">Make a schedule…</string>
     <string name="schedules_empty">No schedules yet. A schedule is a daily set of slots, one per day part, each with its own dose. Tap + Add schedule.</string>
     <string name="schedules_active">Active</string>

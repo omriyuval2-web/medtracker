@@ -62,6 +62,7 @@ import com.yuval.medtracker.data.Recipient
 import com.yuval.medtracker.data.RuleEngine
 import com.yuval.medtracker.data.ScheduleStatus
 import com.yuval.medtracker.data.SlotStatus
+import com.yuval.medtracker.data.waiting
 import com.yuval.medtracker.data.SlotView
 import com.yuval.medtracker.ui.AppScreen
 import com.yuval.medtracker.ui.KindIcon
@@ -191,6 +192,34 @@ fun HomeScreen(nav: NavController) {
                 val extras = vm.todayUnslotted(selected.id, now, admins, todays).groupBy { dayParts.partAt(minuteOfDay(it.givenAt)) }
                 if (todays.isNotEmpty() || extras.isNotEmpty()) {
                     item { HomeSectionTitle(stringResource(R.string.home_today_title)) }
+                    // Two or more groups due: record them all at once; with overdue doses too, an amber button for those as well.
+                    val dueNow = todays.filter { it.waiting() && it.status == SlotStatus.DUE }
+                    val overdue = todays.filter { it.waiting() && it.status == SlotStatus.NOT_RECORDED }
+                    val dueGroups = dueNow.map { it.slot.part }.distinct().size
+                    if (dueNow.isNotEmpty() && (overdue.isNotEmpty() || dueGroups >= 2)) {
+                        item(key = "recordAll") {
+                            androidx.compose.foundation.layout.Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (overdue.isNotEmpty()) {
+                                    Button(
+                                        onClick = { recordSlots(dueNow + overdue) },
+                                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                            containerColor = com.yuval.medtracker.ui.todayPalette().missed,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) { Text(stringResource(R.string.home_record_all_overdue, dueNow.size + overdue.size)) }
+                                }
+                                if (dueGroups >= 2) {
+                                    Button(onClick = { recordSlots(dueNow) }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(stringResource(R.string.home_record_all_due, dueNow.size))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     todayGroups(
                         todays,
                         flash,

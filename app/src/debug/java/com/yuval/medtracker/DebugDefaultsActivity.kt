@@ -110,6 +110,14 @@ class DebugDefaultsActivity : ComponentActivity() {
                     intent.getStringExtra("batch")?.let { which ->
                         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                             when (which) {
+                                "reca" -> RecordVersionAPreview()
+                                "recb" -> RecordVersionBPreview()
+                                "hold1" -> HoldFramesPreview(1)
+                                "hold2" -> HoldFramesPreview(2)
+                                "custom" -> CustomTimePreview()
+                                "live" -> HoldLivePreview()
+                                "alldue1" -> RecordAllDuePreview(1)
+                                "alldue2" -> RecordAllDuePreview(2)
                                 "sched1" -> SchedulesByRecipientPreview(false)
                                 "sched2" -> SchedulesByRecipientPreview(true)
                                 "grid" -> GridRemindPreview()
