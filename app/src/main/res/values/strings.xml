@@ -34,6 +34,7 @@
     <string name="action_unfold">Unfold</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_whats_new">What\'s new</string>
+    <string name="whatsnew_3_21">• Record lists recipients in the same order as Today\n• Choosing another recipient on Record clears the medication</string>
     <string name="whatsnew_3_20">• Record is more compact, so the hold button stays on screen: smaller medication buttons, and the dose on one line with Change\n• Make a schedule… and the other options are below the button (More below)</string>
     <string name="whatsnew_3_19">• Record is simpler: your 4 most recent medications as buttons, and hold the big time button for a second to record (no Save button)\n• Edit time sets another time; Back to now returns to the clock\n• Today: Record all due, and Record all due and overdue, when several doses wait</string>
     <string name="whatsnew_3_18">• Schedules are grouped by recipient, with a recipient filter (remembered on this phone)\n• Remind me can be turned on from a schedule\'s grid on Today\n• The Household tab is now called Settings\n• A new medication can be added while making a schedule\n• Record offers \"Make a schedule…\" for a medication with no schedule</string>

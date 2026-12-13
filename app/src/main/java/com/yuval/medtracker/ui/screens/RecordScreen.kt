@@ -88,6 +88,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.yuval.medtracker.ui.RecipientAvatar
 import com.yuval.medtracker.ui.SectionTitle
 import com.yuval.medtracker.ui.Routes
+import com.yuval.medtracker.ui.chipOrder
+import com.yuval.medtracker.ui.isPipped
 import com.yuval.medtracker.ui.effectiveStatus
 import com.yuval.medtracker.ui.StatusLine
 import com.yuval.medtracker.ui.SuggestField
@@ -132,7 +134,10 @@ fun RecordScreen(
     val now = rememberNow()
     val relationships by vm.relationships.collectAsStateWithLifecycle()
 
-    val activeRecipients = recipients.filter { !it.archived }.sortedBy { it.name.lowercase() }
+    // The same order as the recipient chips on Today (saved order, pipped first, today's drag).
+    val activeRecipients = recipients.filter { !it.archived }.let { shown ->
+        vm.chipOrder(shown, shown.filter { vm.isPipped(it.id, now, admins, vm.slotStates.value) }.map { it.id }.toSet(), members, now)
+    }
 
     var recipientId by rememberSaveable { mutableStateOf(initialRecipientId ?: selectedInView) }
     var medicationId by rememberSaveable { mutableStateOf(initialMedicationId) }
@@ -331,7 +336,8 @@ fun RecordScreen(
                 items(activeRecipients, key = { it.id }) { r ->
                     FilterChip(
                         selected = r.id == recipient?.id,
-                        onClick = { recipientId = r.id },
+                        // A new recipient starts with no medication chosen.
+                        onClick = { if (r.id != recipient?.id) { recipientId = r.id; medicationId = null; linkChoice = null } },
                         label = { Text(r.name) },
                         leadingIcon = { RecipientAvatar(r, size = 22) },
                     )
