@@ -236,7 +236,11 @@ fun ScheduleDetailScreen(nav: NavController, scheduleId: String) {
         )
     }
     skipFor?.let { v ->
-        SkipDialog(onSkip = { vm.skipSlot(v, it); messages.show(context.getString(R.string.slot_skipped_msg)) }, onDismiss = { skipFor = null })
+        SkipDialog(
+            onSkip = { r, l, u -> vm.skipSlot(v, r, l, u); messages.show(context.getString(R.string.slot_skipped_msg)) },
+            onDismiss = { skipFor = null },
+            schedule = v.schedule,
+        )
     }
     if (confirmEnd) {
         AlertDialog(

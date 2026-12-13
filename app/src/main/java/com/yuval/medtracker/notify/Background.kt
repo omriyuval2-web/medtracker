@@ -152,7 +152,10 @@ class RecordActionReceiver : BroadcastReceiver() {
             views.forEach { v ->
                 val med = meds.getValue(v.schedule.medicationId)
                 val doc = col.document()
-                val a = SlotRecording.entry(v, med, now, doc.id, input.myUid, loaded.myName, emptyList())
+                val a = com.yuval.medtracker.data.ScheduleNotes.stamp(
+                    SlotRecording.entry(v, med, now, doc.id, input.myUid, loaded.myName, emptyList()),
+                    v.schedule, input.admins + written, input.slotStates.values.toList(),
+                )
                 doc.set(a.toMap())
                 written += a
             }

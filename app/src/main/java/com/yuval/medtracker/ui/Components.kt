@@ -291,6 +291,22 @@ fun Badge(text: String, amber: Boolean = false) {
     }
 }
 
+/** A schedule note shown next to a dose: "#2 right", "with food". */
+@Composable
+fun NoteTag(text: String, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = c.onSecondaryContainer,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(c.secondaryContainer, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 1.dp),
+    )
+}
+
 @Composable
 fun LabeledValue(label: String, value: String, leading: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

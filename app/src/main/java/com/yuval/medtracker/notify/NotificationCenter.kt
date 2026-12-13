@@ -178,7 +178,9 @@ object NotificationCenter {
                 val sch = input.schedules.firstOrNull { it.id == parsed.scheduleId } ?: return@mapNotNull null
                 val med = input.medications.firstOrNull { it.id == sch.medicationId }
                 val dose = com.yuval.medtracker.data.ScheduleEngine.versionFor(sch, parsed.date)?.doses?.get(parsed.part) ?: return@mapNotNull null
-                context.getString(R.string.notif_dose_line, med?.name ?: sch.medicationName, dose.amount, dose.unit.ifBlank { med?.unit ?: "" }).trim()
+                val line = context.getString(R.string.notif_dose_line, med?.name ?: sch.medicationName, dose.amount, dose.unit.ifBlank { med?.unit ?: "" }).trim()
+                val note = com.yuval.medtracker.data.ScheduleNotes.nextLabel(sch, input.admins, input.slotStates.values.toList())
+                if (note.isBlank()) line else "$line · $note"
             }.joinToString("\n")
         } else null
 

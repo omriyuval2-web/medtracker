@@ -219,6 +219,10 @@ data class Administration(
     val slotKey: String? = null,
     /** Rule-clear alert opted into when recording: for the recorder only, or all members. */
     val notifyClear: NotifyClear? = null,
+    /** The schedule note this dose used: the place and use (indices) and the text as shown then. */
+    val noteLoc: Int? = null,
+    val noteUse: Int? = null,
+    val noteText: String = "",
 )
 
 object EditFields {

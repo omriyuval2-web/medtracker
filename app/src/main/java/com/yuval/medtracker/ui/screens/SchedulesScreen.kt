@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui.screens
 
+import com.yuval.medtracker.ui.nextNote
 import com.yuval.medtracker.ui.MedIconLead
 
 import android.content.Context
@@ -185,7 +186,12 @@ private fun ScheduleRow(vm: AppViewModel, s: Schedule, now: Long, onClick: () ->
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MedIconLead(med, 20.dp)
-                Text(vm.scheduleName(s), fontWeight = FontWeight.SemiBold)
+                Text(vm.scheduleName(s), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                val note = vm.nextNote(s)
+                if (note.isNotBlank()) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                    com.yuval.medtracker.ui.NoteTag(if (com.yuval.medtracker.data.ScheduleNotes.rotates(s)) stringResource(R.string.note_next_tag, note) else note)
+                }
             }
             Text(doses, style = MaterialTheme.typography.bodySmall)
             Text(

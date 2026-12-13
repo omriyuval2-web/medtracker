@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui
 
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -280,10 +281,15 @@ private fun TodayGroup(
                 ) {
                     DoseLead(med, v.slot.dose.amount, v.slot.dose.unit)
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.home_line, vm.scheduleName(v.schedule), context.doseText(v.slot.dose, med?.unit ?: "")),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                        val note = vm.slotNote(v)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(R.string.home_line, vm.scheduleName(v.schedule), context.doseText(v.slot.dose, med?.unit ?: "")),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (note.isNotBlank()) { Spacer(Modifier.width(6.dp)); NoteTag(note) }
+                        }
                         if (v.status != SlotStatus.UPCOMING && v.status != SlotStatus.DUE) {
                             Text(
                                 context.slotStatusText(v, vm::nameOf),
@@ -695,6 +701,15 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
     val messages = LocalAppMessages.current
     val context = LocalContext.current
     val unanswered = items.filter { it.state?.reviewed != true }
+    // Skip or leave as not recorded on a schedule with a rotating note: ask whether it still moves on.
+    var asking by remember { mutableStateOf<Pair<SlotView, Boolean>?>(null) }
+    asking?.let { (v, skip) ->
+        if (skip) SkipDialog(
+            onSkip = { r, l, u -> vm.skipSlot(v, r, l, u) },
+            onDismiss = { asking = null },
+            schedule = v.schedule,
+        ) else LeaveNotRecordedDialog(v.schedule, onDone = { l, u -> vm.leaveNotRecorded(v, l, u) }, onDismiss = { asking = null })
+    }
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -720,6 +735,7 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                         )
+                        vm.slotNote(v).takeIf { it.isNotBlank() }?.let { NoteTag(it) }
                         Text(
                             stringResource(R.string.card_slot_line, context.partName(v.slot.part), stringResource(R.string.slot_not_recorded)),
                             style = MaterialTheme.typography.bodySmall,
@@ -729,9 +745,13 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
                             AddSlotOffer(v)
                         } else {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                TextButton(onClick = { vm.skipSlot(v, "") }) { Text(stringResource(R.string.review_skip)) }
+                                TextButton(onClick = {
+                                    if (com.yuval.medtracker.data.ScheduleNotes.rotates(v.schedule)) asking = v to true else vm.skipSlot(v, "")
+                                }) { Text(stringResource(R.string.review_skip)) }
                                 if (med != null) TextButton(onClick = { onRecordLate(v) }) { Text(stringResource(R.string.review_record_late)) }
-                                TextButton(onClick = { vm.leaveNotRecorded(v) }) { Text(stringResource(R.string.review_leave)) }
+                                TextButton(onClick = {
+                                    if (com.yuval.medtracker.data.ScheduleNotes.rotates(v.schedule)) asking = v to false else vm.leaveNotRecorded(v)
+                                }) { Text(stringResource(R.string.review_leave)) }
                             }
                         }
                     }
@@ -744,8 +764,10 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
 // ---- Slot actions ----
 
 @Composable
-fun SkipDialog(onSkip: (String) -> Unit, onDismiss: () -> Unit) {
+fun SkipDialog(onSkip: (String, Boolean, Boolean) -> Unit, onDismiss: () -> Unit, schedule: com.yuval.medtracker.data.Schedule? = null) {
     var reason by remember { mutableStateOf("") }
+    var advLoc by remember { mutableStateOf(false) }
+    var advUse by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.skip_title)) },
@@ -753,9 +775,89 @@ fun SkipDialog(onSkip: (String) -> Unit, onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.skip_body))
                 OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.skip_reason)) }, modifier = Modifier.fillMaxWidth())
+                if (schedule != null) NoteAdvanceChecks(schedule, advLoc, advUse, { advLoc = it }, { advUse = it })
             }
         },
-        confirmButton = { TextButton(onClick = { onSkip(reason); onDismiss() }) { Text(stringResource(R.string.action_skip_slot)) } },
+        confirmButton = { TextButton(onClick = { onSkip(reason, advLoc, advUse); onDismiss() }) { Text(stringResource(R.string.action_skip_slot)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/**
+ * For a skipped or missed dose of a schedule with a rotating note: whether the location and the
+ * use count still move on. Each line only shows if the schedule uses it; both start unticked.
+ */
+@Composable
+fun NoteAdvanceChecks(
+    s: com.yuval.medtracker.data.Schedule,
+    advLoc: Boolean,
+    advUse: Boolean,
+    onLoc: (Boolean) -> Unit,
+    onUse: (Boolean) -> Unit,
+) {
+    val vm = LocalAppViewModel.current
+    val n = vm.noteNext(s)
+    val after = com.yuval.medtracker.data.ScheduleNotes.step(s, n)
+    if (s.noteLocations.size >= 2) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onLoc(!advLoc) }) {
+            androidx.compose.material3.Checkbox(advLoc, onLoc)
+            Text(stringResource(R.string.note_move_loc, s.noteLocations[n.loc], s.noteLocations[after.loc]))
+        }
+    }
+    if (s.noteUses >= 2) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onUse(!advUse) }) {
+            androidx.compose.material3.Checkbox(advUse, onUse)
+            Text(stringResource(R.string.note_move_use, "#${n.use + 1}", "#${after.use + 1}"))
+        }
+    }
+}
+
+/** "Leave as not recorded" on a schedule with a rotating note: asks whether the note still moves on. */
+@Composable
+fun LeaveNotRecordedDialog(s: com.yuval.medtracker.data.Schedule, onDone: (Boolean, Boolean) -> Unit, onDismiss: () -> Unit) {
+    var advLoc by remember { mutableStateOf(false) }
+    var advUse by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.review_leave)) },
+        text = { Column { NoteAdvanceChecks(s, advLoc, advUse, { advLoc = it }, { advUse = it }) } },
+        confirmButton = { TextButton(onClick = { onDone(advLoc, advUse); onDismiss() }) { Text(stringResource(R.string.record_dose_done)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/** Record's Change for the schedule note: a different place or use for just this dose. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun NoteChangeDialog(
+    s: com.yuval.medtracker.data.Schedule,
+    current: com.yuval.medtracker.data.ScheduleNotes.Pos,
+    onPick: (com.yuval.medtracker.data.ScheduleNotes.Pos) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var loc by remember { mutableStateOf(current.loc) }
+    var use by remember { mutableStateOf(current.use) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.note_change_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.note_change_hint), style = MaterialTheme.typography.bodySmall)
+                if (s.noteUses > 0) {
+                    Text(stringResource(R.string.note_uses), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        (0 until s.noteUses).forEach { i -> FilterChip(i == use, { use = i }, label = { Text("#${i + 1}") }) }
+                    }
+                }
+                if (s.noteLocations.isNotEmpty()) {
+                    Text(stringResource(R.string.note_location), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        s.noteLocations.forEachIndexed { i, l -> FilterChip(i == loc, { loc = i }, label = { Text(l) }) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onPick(com.yuval.medtracker.data.ScheduleNotes.Pos(loc, use)); onDismiss() }) { Text(stringResource(R.string.record_dose_done)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
@@ -775,7 +877,11 @@ fun SlotActionsDialog(
     var skipping by remember { mutableStateOf(false) }
     val med = vm.medication(v.schedule.medicationId)
     if (skipping) {
-        SkipDialog(onSkip = { vm.skipSlot(v, it); messages.show(context.getString(R.string.slot_skipped_msg)) }, onDismiss = { skipping = false; onDismiss() })
+        SkipDialog(
+            onSkip = { r, l, u -> vm.skipSlot(v, r, l, u); messages.show(context.getString(R.string.slot_skipped_msg)) },
+            onDismiss = { skipping = false; onDismiss() },
+            schedule = v.schedule,
+        )
         return
     }
     AlertDialog(

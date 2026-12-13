@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui.screens
 
+import com.yuval.medtracker.ui.adminNote
 import com.yuval.medtracker.ui.DoseLead
 
 import androidx.compose.foundation.clickable
@@ -256,6 +257,7 @@ fun HistoryScreen(nav: NavController) {
                             recipientName = if (recipientSet.size == 1) null else recipients.firstOrNull { it.id == a.recipientId }?.name,
                             givenBy = vm.nameOf(a.givenByUid, a.givenByName).also { members.size },
                             slotBadge = context.slotBadge(vm, a.slotKey).also { schedules.size },
+                            note = vm.adminNote(a),
                             now = now,
                         ) { nav.navigate(Routes.entry(a.id)) }
                     }
@@ -370,7 +372,7 @@ private fun DateRangeDialog(current: DateRange, onPick: (DateRange) -> Unit, onD
 }
 
 @Composable
-private fun HistoryRow(a: Administration, med: com.yuval.medtracker.data.Medication?, medName: String, recipientName: String?, givenBy: String, slotBadge: String?, now: Long, onClick: () -> Unit) {
+private fun HistoryRow(a: Administration, med: com.yuval.medtracker.data.Medication?, medName: String, recipientName: String?, givenBy: String, slotBadge: String?, note: String, now: Long, onClick: () -> Unit) {
     val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -387,6 +389,7 @@ private fun HistoryRow(a: Administration, med: com.yuval.medtracker.data.Medicat
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f, fill = false),
                 )
+                if (note.isNotBlank()) { Spacer(Modifier.width(6.dp)); com.yuval.medtracker.ui.NoteTag(note) }
                 if (a.recordedAnyway) {
                     Spacer(Modifier.width(6.dp))
                     Icon(

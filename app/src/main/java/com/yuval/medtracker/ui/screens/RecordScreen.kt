@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui.screens
 
+import com.yuval.medtracker.ui.noteNext
 import com.yuval.medtracker.ui.MedIconLead
 import com.yuval.medtracker.ui.DoseLead
 import com.yuval.medtracker.ui.DoseIcons
@@ -179,7 +180,11 @@ fun RecordScreen(
     val medication = medications.firstOrNull { it.id == medicationId }
     val type = types.firstOrNull { it.id == medication?.typeId }
 
-    LaunchedEffect(medication?.id) { editingDose = false }
+    // The schedule note picked for just this dose (Change), or null for the schedule's next.
+    var pickLoc by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pickUse by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showNoteChange by remember { mutableStateOf(false) }
+    LaunchedEffect(medication?.id) { editingDose = false; pickLoc = null; pickUse = null }
     // Dose prefills from this recipient's default whenever recipient or medication changes.
     LaunchedEffect(recipient?.id, medication?.id) {
         val key = "${recipient?.id}|${medication?.id}"
@@ -230,6 +235,14 @@ fun RecordScreen(
         "" -> null
         else -> linkChoice
     }
+    // The schedule note this dose will show: of the linked schedule, or the one it will likely be linked to.
+    fun scheduleOfKey(key: String?) = com.yuval.medtracker.data.ScheduleEngine.parseKey(key)?.let { p -> vm.schedules.value.firstOrNull { it.id == p.scheduleId } }
+    val noteSchedule = (scheduleOfKey(linkedKey) ?: if (linkChoice == null) slotCandidates.firstOrNull()?.schedule else null)
+        ?.takeIf { com.yuval.medtracker.data.ScheduleNotes.hasNote(it) }
+    fun notePosFor(s: com.yuval.medtracker.data.Schedule): com.yuval.medtracker.data.ScheduleNotes.Pos? =
+        if (com.yuval.medtracker.data.ScheduleNotes.rotates(s)) vm.noteNext(s).let { n -> com.yuval.medtracker.data.ScheduleNotes.norm(s, com.yuval.medtracker.data.ScheduleNotes.Pos(pickLoc ?: n.loc, pickUse ?: n.use)) } else null
+    val notePos = noteSchedule?.let { notePosFor(it) }
+    val noteText = noteSchedule?.let { com.yuval.medtracker.data.ScheduleNotes.label(it, notePos) } ?: ""
     val nameOf: (String?, String) -> String = { uid, fallback ->
         uid?.let { id -> members.firstOrNull { it.uid == id }?.name?.takeIf { n -> n.isNotBlank() } } ?: fallback
     }
@@ -273,6 +286,8 @@ fun RecordScreen(
             return false
         }
         val temp = parseNumber(temperature)?.let { (it * 10).roundToInt() / 10.0 }
+        val finalNoteSched = scheduleOfKey(linkedKey)?.takeIf { com.yuval.medtracker.data.ScheduleNotes.hasNote(it) }
+        val finalPos = finalNoteSched?.let { notePosFor(it) }
         val givenByName = if (givenByUid == null) otherName.trim()
         else nameOf(givenByUid, if (givenByUid == vm.myUid()) vm.myName() else "")
         vm.addAdministration(
@@ -298,6 +313,9 @@ fun RecordScreen(
                 edits = emptyList(),
                 slotKey = linkedKey,
                 notifyClear = if (notifyOn && clearPreviewFor(time) != null) NotifyClear.valueOf(notifyWho) else null,
+                noteLoc = finalPos?.loc?.takeIf { finalNoteSched.noteLocations.isNotEmpty() },
+                noteUse = finalPos?.use?.takeIf { finalNoteSched.noteUses > 0 },
+                noteText = finalNoteSched?.let { com.yuval.medtracker.data.ScheduleNotes.label(it, finalPos) } ?: "",
             ),
         )
         vm.selectRecipient(r.id)
@@ -423,6 +441,21 @@ fun RecordScreen(
                         TextButton(onClick = { editingDose = !editingDose }) {
                             Text(stringResource(if (editingDose) R.string.record_dose_done else R.string.record_dose_change))
                         }
+                    }
+                }
+
+                // The schedule's note for this dose ("#2 right"), with Change for just this dose.
+                if (noteText.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.yuval.medtracker.ui.NoteTag(noteText)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.note_from_schedule),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (notePos != null) TextButton(onClick = { showNoteChange = true }) { Text(stringResource(R.string.record_dose_change)) }
                     }
                 }
 
@@ -623,6 +656,13 @@ fun RecordScreen(
         )
     }
 
+    if (showNoteChange && noteSchedule != null && notePos != null) {
+        com.yuval.medtracker.ui.NoteChangeDialog(
+            noteSchedule, notePos,
+            onPick = { p -> pickLoc = p.loc; pickUse = p.use },
+            onDismiss = { showNoteChange = false },
+        )
+    }
     if (showCustomTime) {
         PickDateTimeDialog(
             initial = at,

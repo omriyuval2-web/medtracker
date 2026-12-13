@@ -118,6 +118,14 @@ data class Schedule(
     val createdByName: String,
     /** Once every N days (Once a day only), on fixed dates from the start date; 1 = every day. */
     val everyDays: Int = 1,
+    /** Schedule note (see ScheduleNotes): a fixed text, places to rotate through, uses to count (0 = off). */
+    val fixedNote: String = "",
+    val noteLocations: List<String> = emptyList(),
+    val noteUses: Int = 0,
+    /** Where the rotation stood when the note was last set, and when. */
+    val noteStartLoc: Int = 0,
+    val noteStartUse: Int = 0,
+    val noteSetAt: Long = 0L,
 )
 
 /** Days between doses: 1 for every day. */
@@ -148,6 +156,9 @@ data class SlotState(
     val offerHandled: Boolean,
     val byName: String,
     val at: Long,
+    /** Skipped or left as not recorded, and the schedule note should still move on (location, count). */
+    val advanceLoc: Boolean = false,
+    val advanceUse: Boolean = false,
 )
 
 data class Slot(

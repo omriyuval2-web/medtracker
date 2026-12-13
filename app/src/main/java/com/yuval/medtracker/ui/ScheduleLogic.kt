@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui
 
+import com.yuval.medtracker.data.noteFields
 import android.content.Context
 import com.google.firebase.firestore.FieldValue
 import com.yuval.medtracker.R
@@ -219,8 +220,9 @@ fun AppViewModel.planSlotRecords(views: List<SlotView>, at: Long): List<PlannedR
             edits = emptyList(),
             slotKey = v.slot.key,
         )
-        planned += admin
-        PlannedRecord(v, med, admin, lines)
+        val noted = com.yuval.medtracker.data.ScheduleNotes.stamp(admin, v.schedule, administrations.value + planned, stateList())
+        planned += noted
+        PlannedRecord(v, med, noted, lines)
     }
 }
 
@@ -268,9 +270,35 @@ private fun AppViewModel.setSlot(v: SlotView, fields: Map<String, Any?>) = hid {
     repo.setSlotState(it, v.slot.key, v.schedule.id, v.schedule.recipientId, fields + mapOf("byName" to myName(), "at" to System.currentTimeMillis()))
 }
 
-fun AppViewModel.skipSlot(v: SlotView, reason: String) = setSlot(v, mapOf("skipped" to true, "reason" to reason.trim()))
-fun AppViewModel.unskipSlot(v: SlotView) = setSlot(v, mapOf("skipped" to false, "reason" to ""))
-fun AppViewModel.leaveNotRecorded(v: SlotView) = setSlot(v, mapOf("reviewed" to true))
+/** Skips a dose; [advanceLoc] / [advanceUse]: the schedule note still moves on to the next place / use. */
+fun AppViewModel.skipSlot(v: SlotView, reason: String, advanceLoc: Boolean = false, advanceUse: Boolean = false) =
+    setSlot(v, mapOf("skipped" to true, "reason" to reason.trim(), "advanceLoc" to advanceLoc, "advanceUse" to advanceUse))
+fun AppViewModel.unskipSlot(v: SlotView) = setSlot(v, mapOf("skipped" to false, "reason" to "", "advanceLoc" to false, "advanceUse" to false))
+fun AppViewModel.leaveNotRecorded(v: SlotView, advanceLoc: Boolean = false, advanceUse: Boolean = false) =
+    setSlot(v, mapOf("reviewed" to true, "advanceLoc" to advanceLoc, "advanceUse" to advanceUse))
+
+// ---- Schedule notes ----
+
+private fun AppViewModel.stateList() = slotStates.value.values.toList()
+
+/** Where the rotating note stands for the next dose of [s]. */
+fun AppViewModel.noteNext(s: Schedule): com.yuval.medtracker.data.ScheduleNotes.Pos = com.yuval.medtracker.data.ScheduleNotes.next(s, administrations.value, stateList())
+
+/** What the next dose of [s] shows as its note ("with food · #2 right"), or blank. */
+fun AppViewModel.nextNote(s: Schedule): String = com.yuval.medtracker.data.ScheduleNotes.nextLabel(s, administrations.value, stateList())
+
+/** The note a recorded dose used, or blank. */
+fun AppViewModel.adminNote(a: Administration): String = com.yuval.medtracker.data.ScheduleNotes.labelOf(a, schedules.value, administrations.value, stateList())
+
+/** The note a slot shows: what its recorded dose used, the next one while it's still to give, or just the fixed note. */
+fun AppViewModel.slotNote(v: SlotView): String = when {
+    v.admin != null -> adminNote(v.admin)
+    v.status == SlotStatus.SKIPPED || v.state?.reviewed == true -> v.schedule.fixedNote.trim()
+    else -> nextNote(v.schedule)
+}
+
+/** Saves only the schedule's note settings. */
+fun AppViewModel.saveScheduleNote(s: Schedule) = hid { repo.updateSchedule(it, s.id, s.noteFields()) }
 fun AppViewModel.dismissAddSlotOffer(v: SlotView) = setSlot(v, mapOf("offerHandled" to true))
 
 fun AppViewModel.acceptAddSlotOffer(v: SlotView) = hid {

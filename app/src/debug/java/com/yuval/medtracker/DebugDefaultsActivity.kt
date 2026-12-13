@@ -110,6 +110,10 @@ class DebugDefaultsActivity : ComponentActivity() {
                     intent.getStringExtra("batch")?.let { which ->
                         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                             when (which) {
+                                "note1" -> ScheduleNoteSetupPreview()
+                                "note2" -> ScheduleNoteShownPreview()
+                                "note3" -> ScheduleNoteRecordPreview()
+                                "note4" -> ScheduleNoteSkipPreview()
                                 "compact1" -> CompactRecordPreview(false)
                                 "compact2" -> CompactRecordPreview(true)
                                 "reca" -> RecordVersionAPreview()

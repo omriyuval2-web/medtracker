@@ -1,5 +1,11 @@
 package com.yuval.medtracker.ui.screens
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import com.yuval.medtracker.ui.saveScheduleNote
+import com.yuval.medtracker.ui.noteNext
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -112,6 +118,18 @@ fun ScheduleEditScreen(
     val amounts = remember { mutableStateMapOf<DayPart, String>() }
     val units = remember { mutableStateMapOf<DayPart, String>() }
     var loaded by rememberSaveable { mutableStateOf(false) }
+    // Schedule note: a fixed text, places to rotate through (one per line here), uses to count.
+    var fixedNote by rememberSaveable { mutableStateOf("") }
+    var locOn by rememberSaveable { mutableStateOf(false) }
+    var locText by rememberSaveable { mutableStateOf("") }
+    var locNext by rememberSaveable { mutableStateOf(0) }
+    var useOn by rememberSaveable { mutableStateOf(false) }
+    var usesText by rememberSaveable { mutableStateOf("4") }
+    var useNext by rememberSaveable { mutableStateOf(0) }
+    var addingLoc by remember { mutableStateOf(false) }
+    val locList = locText.split("\n").filter { it.isNotBlank() }
+    val defaultLeft = stringResource(R.string.note_default_left)
+    val defaultRight = stringResource(R.string.note_default_right)
 
     // Editing: start from the doses that apply on the chosen date.
     LaunchedEffect(existing?.id) {
@@ -123,6 +141,14 @@ fun ScheduleEditScreen(
             everyText = existing.step.toString()
             val v = ScheduleEngine.versionFor(existing, todayDate) ?: existing.versions.lastOrNull()
             v?.doses?.forEach { (p, d) -> chosen[p] = true; amounts[p] = d.amount; units[p] = d.unit }
+            fixedNote = existing.fixedNote
+            locOn = existing.noteLocations.isNotEmpty()
+            locText = existing.noteLocations.joinToString("\n")
+            useOn = existing.noteUses > 0
+            if (existing.noteUses > 0) usesText = existing.noteUses.toString()
+            val n = vm.noteNext(existing)
+            locNext = n.loc
+            useNext = n.use
             loaded = true
         }
     }
@@ -153,8 +179,25 @@ fun ScheduleEditScreen(
         }
     }
 
+    val usesN = usesText.trim().toIntOrNull()
+
+    /** [base] with the note settings from this page, starting where "Next dose" says. */
+    fun noted(base: Schedule): Schedule {
+        val locs = if (locOn) locList else emptyList()
+        val uses = if (useOn) usesN ?: 0 else 0
+        return base.copy(
+            fixedNote = fixedNote.trim(),
+            noteLocations = locs,
+            noteUses = uses,
+            noteStartLoc = if (locs.isEmpty()) 0 else locNext.coerceIn(0, locs.size - 1),
+            noteStartUse = if (uses <= 0) 0 else useNext.coerceIn(0, uses - 1),
+            noteSetAt = System.currentTimeMillis(),
+        )
+    }
+
     fun save() {
         val e = mutableSetOf<String>()
+        if (useOn && (usesN == null || usesN !in 2..99)) e += "uses"
         if (recipient == null) e += "recipient"
         if (medication == null) e += "medication"
         if (parts.isEmpty()) e += "parts"
@@ -167,11 +210,19 @@ fun ScheduleEditScreen(
         val doses = parts.associateWith { ScheduleDose(amounts[it]!!.trim(), units[it]?.trim().orEmpty()) }
         if (existing != null) {
             vm.editScheduleFrom(existing, java.time.LocalDate.parse(fromDate), doses)
+            // The note is saved only if something in it changed (so it doesn't restart for nothing).
+            val updated = noted(existing)
+            val n = vm.noteNext(existing)
+            val same = updated.fixedNote == existing.fixedNote && updated.noteLocations == existing.noteLocations &&
+                updated.noteUses == existing.noteUses &&
+                (updated.noteLocations.isEmpty() || updated.noteStartLoc == n.loc) &&
+                (updated.noteUses <= 0 || updated.noteStartUse == n.use)
+            if (!same) vm.saveScheduleNote(updated)
         } else {
             val start = java.time.LocalDate.parse(startDate)
             val first = DayPart.of(firstPart)?.takeIf { it in parts } ?: parts.first()
             vm.saveSchedule(
-                Schedule(
+                noted(Schedule(
                     id = "",
                     recipientId = recipient!!.id,
                     medicationId = medication!!.id,
@@ -188,7 +239,7 @@ fun ScheduleEditScreen(
                     createdAt = System.currentTimeMillis(),
                     createdByName = vm.myName(),
                     everyDays = if (everyOn) everyN!! else 1,
-                ),
+                )),
             )
         }
         messages.show(context.getString(R.string.editsched_saved))
@@ -387,6 +438,102 @@ fun ScheduleEditScreen(
                 }
             }
 
+            // Note: shown next to each dose (Today, Schedules, Record, History, reminders).
+            SectionTitle(stringResource(R.string.note_section))
+            OutlinedTextField(
+                value = fixedNote,
+                onValueChange = { fixedNote = it.take(40) },
+                label = { Text(stringResource(R.string.note_fixed)) },
+                placeholder = { Text(stringResource(R.string.note_fixed_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            NoteSwitch(stringResource(R.string.note_locations), stringResource(R.string.note_locations_hint), locOn) {
+                locOn = it
+                if (it && locList.isEmpty()) { locText = "$defaultLeft\n$defaultRight"; locNext = 0 }
+            }
+            if (locOn) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    locList.forEachIndexed { i, l ->
+                        androidx.compose.material3.InputChip(
+                            selected = false,
+                            onClick = {
+                                locText = locList.filterIndexed { j, _ -> j != i }.joinToString("\n")
+                                if (i < locNext) locNext -= 1
+                                locNext = locNext.coerceIn(0, (locList.size - 2).coerceAtLeast(0))
+                            },
+                            label = { Text(l) },
+                            trailingIcon = {
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.material.icons.Icons.Filled.Close,
+                                    contentDescription = stringResource(R.string.note_remove, l),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                        )
+                    }
+                    AssistChip(
+                        onClick = { addingLoc = true },
+                        label = { Text(stringResource(R.string.note_add)) },
+                        leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Add, null, Modifier.size(18.dp)) },
+                    )
+                }
+                if (locList.isNotEmpty()) {
+                    DropdownField(
+                        label = stringResource(R.string.note_next),
+                        selectedText = locList[locNext.coerceIn(0, locList.size - 1)],
+                        options = locList.indices.toList(),
+                        optionText = { locList[it] },
+                        onSelect = { locNext = it },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            NoteSwitch(stringResource(R.string.note_uses), stringResource(R.string.note_uses_hint), useOn) { useOn = it }
+            if (useOn) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = usesText,
+                        onValueChange = { usesText = it.filter { c -> c.isDigit() }.take(2) },
+                        label = { Text(stringResource(R.string.note_uses_total)) },
+                        isError = "uses" in errors,
+                        supportingText = { if ("uses" in errors) Text(stringResource(R.string.note_need_uses)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f),
+                    )
+                    val total = usesN?.takeIf { it in 1..99 } ?: 1
+                    DropdownField(
+                        label = stringResource(R.string.note_next),
+                        selectedText = "#" + (useNext.coerceIn(0, total - 1) + 1),
+                        options = (0 until total).toList(),
+                        optionText = { "#" + (it + 1) },
+                        onSelect = { useNext = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            val previewLocs = if (locOn) locList else emptyList()
+            val previewUses = if (useOn) usesN?.takeIf { it in 2..99 } ?: 0 else 0
+            if (previewLocs.isNotEmpty() || previewUses > 0) {
+                androidx.compose.material3.Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.note_shown_as), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val labels = com.yuval.medtracker.data.ScheduleNotes.previewLabels(previewLocs, previewUses, locNext, useNext, 5)
+                            labels.forEachIndexed { i, t ->
+                                com.yuval.medtracker.ui.NoteTag(t)
+                                if (i < labels.size - 1) Text("→")
+                            }
+                        }
+                    }
+                }
+            }
+
             Button(onClick = { save() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_save)) }
             Spacer(Modifier.height(24.dp))
         }
@@ -395,6 +542,30 @@ fun ScheduleEditScreen(
     // Prefill doses when the recipient or medication changes (new schedules only).
     LaunchedEffect(recipientId, medicationId, medication != null) {
         if (!editing) DayPart.entries.filter { chosen[it] == true }.forEach { p -> amounts[p] = ""; prefill(p) }
+    }
+
+    if (addingLoc) {
+        var newLoc by remember { mutableStateOf("") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { addingLoc = false },
+            title = { Text(stringResource(R.string.note_add_title)) },
+            text = {
+                OutlinedTextField(
+                    value = newLoc,
+                    onValueChange = { newLoc = it.take(20) },
+                    label = { Text(stringResource(R.string.note_location)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newLoc.isNotBlank()) locText = (locList + newLoc.trim()).joinToString("\n")
+                    addingLoc = false
+                }) { Text(stringResource(R.string.note_add)) }
+            },
+            dismissButton = { TextButton(onClick = { addingLoc = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 
     if (showPicker) {
@@ -449,5 +620,17 @@ fun ScheduleEditScreen(
             maxDate = null,
             minDate = todayDate,
         )
+    }
+}
+
+/** A switch with a title and a one-line hint, for the schedule note options. */
+@Composable
+private fun NoteSwitch(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(checked, onChange)
     }
 }

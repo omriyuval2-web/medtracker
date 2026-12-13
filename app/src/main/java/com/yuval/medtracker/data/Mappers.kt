@@ -253,6 +253,9 @@ fun DocumentSnapshot.toAdministration() = Administration(
     edits = get("edits").asMapList().map { it.toEdit() },
     slotKey = getString("slotKey"),
     notifyClear = runCatching { NotifyClear.valueOf(getString("notifyClear") ?: "") }.getOrNull(),
+    noteLoc = get("noteLoc").asInt(),
+    noteUse = get("noteUse").asInt(),
+    noteText = getString("noteText") ?: "",
 )
 
 fun Administration.toMap(): Map<String, Any?> = mapOf(
@@ -276,6 +279,9 @@ fun Administration.toMap(): Map<String, Any?> = mapOf(
     "edits" to edits.map { it.toMap() },
     "slotKey" to slotKey,
     "notifyClear" to notifyClear?.name,
+    "noteLoc" to noteLoc,
+    "noteUse" to noteUse,
+    "noteText" to noteText,
 )
 
 // ---- Schedules ----
@@ -320,6 +326,12 @@ fun DocumentSnapshot.toSchedule(): Schedule? {
         endedAt = get("endedAt").asLong(),
         extraSlots = get("extraSlots").asInt() ?: 0,
         everyDays = get("everyDays").asInt() ?: 1,
+        fixedNote = getString("fixedNote") ?: "",
+        noteLocations = (get("noteLocations") as? List<*>).orEmpty().filterIsInstance<String>(),
+        noteUses = get("noteUses").asInt() ?: 0,
+        noteStartLoc = get("noteStartLoc").asInt() ?: 0,
+        noteStartUse = get("noteStartUse").asInt() ?: 0,
+        noteSetAt = get("noteSetAt").asLong() ?: 0L,
         createdAt = get("createdAt").asLong() ?: 0L,
         createdByName = getString("createdByName") ?: "",
     )
@@ -341,6 +353,16 @@ fun Schedule.toMap(): Map<String, Any?> = mapOf(
     "extraSlots" to extraSlots,
     "createdAt" to createdAt,
     "createdByName" to createdByName,
+) + noteFields()
+
+/** The schedule note's fields, also written on their own when only the note changes. */
+fun Schedule.noteFields(): Map<String, Any?> = mapOf(
+    "fixedNote" to fixedNote,
+    "noteLocations" to noteLocations,
+    "noteUses" to noteUses,
+    "noteStartLoc" to noteStartLoc,
+    "noteStartUse" to noteStartUse,
+    "noteSetAt" to noteSetAt,
 )
 
 fun DocumentSnapshot.toSlotState() = SlotState(
@@ -353,4 +375,6 @@ fun DocumentSnapshot.toSlotState() = SlotState(
     offerHandled = getBoolean("offerHandled") ?: false,
     byName = getString("byName") ?: "",
     at = get("at").asLong() ?: 0L,
+    advanceLoc = getBoolean("advanceLoc") ?: false,
+    advanceUse = getBoolean("advanceUse") ?: false,
 )

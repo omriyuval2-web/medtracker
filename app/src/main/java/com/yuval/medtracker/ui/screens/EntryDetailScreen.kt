@@ -1,5 +1,6 @@
 package com.yuval.medtracker.ui.screens
 
+import com.yuval.medtracker.ui.adminNote
 import com.yuval.medtracker.ui.MedIconLead
 import com.yuval.medtracker.ui.DoseLead
 
@@ -140,6 +141,7 @@ fun EntryDetailScreen(nav: NavController, id: String) {
                 )
                 a.temperature?.let { LabeledValue(stringResource(R.string.detail_temperature), stringResource(R.string.history_temp, fmtTemperature(it))) }
                 if (a.note.isNotBlank()) LabeledValue(stringResource(R.string.detail_note), a.note)
+                vm.adminNote(a).takeIf { it.isNotBlank() }?.let { LabeledValue(stringResource(R.string.detail_schedule_note), it) }
 
                 // Schedule slot link (editable)
                 val candidates = vm.linkCandidates(a.recipientId, a.medicationId, a.givenAt, excludeAdminId = a.id)
