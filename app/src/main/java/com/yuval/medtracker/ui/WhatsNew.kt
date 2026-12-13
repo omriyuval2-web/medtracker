@@ -26,6 +26,7 @@ import com.yuval.medtracker.R
 
 /** What changed in each version, newest first (add the new version at the top with every release). */
 val WHATS_NEW = listOf(
+    "3.20" to R.string.whatsnew_3_20,
     "3.19" to R.string.whatsnew_3_19,
     "3.18" to R.string.whatsnew_3_18,
     "3.17" to R.string.whatsnew_3_17,

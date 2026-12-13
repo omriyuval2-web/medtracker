@@ -110,6 +110,8 @@ class DebugDefaultsActivity : ComponentActivity() {
                     intent.getStringExtra("batch")?.let { which ->
                         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                             when (which) {
+                                "compact1" -> CompactRecordPreview(false)
+                                "compact2" -> CompactRecordPreview(true)
                                 "reca" -> RecordVersionAPreview()
                                 "recb" -> RecordVersionBPreview()
                                 "hold1" -> HoldFramesPreview(1)

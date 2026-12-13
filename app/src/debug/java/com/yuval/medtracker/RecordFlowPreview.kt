@@ -318,3 +318,85 @@ fun RecordAllDuePreview(page: Int) {
         }
     }
 }
+
+// ---------------- v3.20: compact Record, the button always above the fold ----------------
+@Composable
+private fun SmallTile(m: Medication, selected: Boolean, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        modifier
+            .height(40.dp)
+            .background(if (selected) c.secondaryContainer else c.surface, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) c.primary else c.outlineVariant, shape)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MedIconLead(m, 18.dp)
+        Text(m.name, style = MaterialTheme.typography.bodyMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun SmallTitle(t: String) {
+    Text(t, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CompactRecordPreview(changing: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TopTitle()
+        SmallTitle("Recipient")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(fJuli, fKaizy, fOlivia, fOmri).forEach { r ->
+                FilterChip(r == fKaizy, {}, label = { Text(r.name) }, leadingIcon = { RecipientAvatar(r, 22) })
+            }
+        }
+        SmallTitle("Medication")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SmallTile(fKepra, true, Modifier.weight(1f)); SmallTile(fPheno, false, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SmallTile(fDena, false, Modifier.weight(1f)); SmallTile(fUrso, false, Modifier.weight(1f))
+        }
+        TextButton({}, Modifier.height(36.dp)) { Text("Select other…") }
+        SmallTitle("Dose")
+        if (!changing) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                DoseIcons(fKepra, "1", "pill", 22.dp)
+                Spacer(Modifier.width(10.dp))
+                Text("1 pill", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton({}) { Text("Change") }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField("½", {}, label = { Text("Amount") }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField("pill", {}, label = { Text("Unit") }, singleLine = true, modifier = Modifier.weight(1f))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("½", "1", "1.5").forEach { q -> FilterChip(q == "½", {}, label = { Text("$q pill") }) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                DoseIcons(fKepra, "½", "pill", 22.dp)
+                Spacer(Modifier.width(10.dp))
+                Text("½ pill", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton({}) { Text("Done") }
+            }
+        }
+        RuleWarning()
+        HoldToRecordButton(nowMs(), "Hold to record now", frozenProgress = 0f)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton({}) { Text("Edit time") }
+            Spacer(Modifier.weight(1f))
+            Text("More below ⌄", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        HorizontalDivider()
+        TextButton({}) { Text("Make a schedule…") }
+        SlotSection()
+        GivenByAndNote()
+        FNote(if (changing) "after Change: the amount and unit fields and the quick picks open; the picture shows once, next to the text. Done (or recording) folds it back. Without a default dose for this recipient, the fields start open."
+              else "smaller medication buttons (one line, smaller text), the dose as one line with Change, and the dose picture only once. \"More below ⌄\" scrolls down to Make a schedule…, the slot, Given by, Note and the other options.")
+    }
+}

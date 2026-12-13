@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -155,6 +156,10 @@ fun RecordScreen(
     var note by rememberSaveable { mutableStateOf("") }
     var showAllRules by rememberSaveable { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
+    /** The dose fields are open (Change); folded, the dose is one line. */
+    var editingDose by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val scrollScope = androidx.compose.runtime.rememberCoroutineScope()
     var showNewMed by remember { mutableStateOf(false) }
     var showCustomTime by remember { mutableStateOf(false) }
     /** Which time button is selected: "now", minutes ago ("10"...), or "custom". */
@@ -169,6 +174,7 @@ fun RecordScreen(
     val medication = medications.firstOrNull { it.id == medicationId }
     val type = types.firstOrNull { it.id == medication?.typeId }
 
+    LaunchedEffect(medication?.id) { editingDose = false }
     // Dose prefills from this recipient's default whenever recipient or medication changes.
     LaunchedEffect(recipient?.id, medication?.id) {
         val key = "${recipient?.id}|${medication?.id}"
@@ -312,7 +318,7 @@ fun RecordScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -338,22 +344,13 @@ fun RecordScreen(
                 .mapNotNull { id -> medications.firstOrNull { it.id == id && !it.archived } }.take(4)
             val tiles = listOfNotNull(medication?.takeIf { m -> recentMeds.none { it.id == m.id } }) + recentMeds
             tiles.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     pair.forEach { m -> MedTile(m, m.id == medication?.id, Modifier.weight(1f)) { medicationId = m.id } }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.record_select_other)) }
+            TextButton(onClick = { showPicker = true }) { Text(stringResource(R.string.record_select_other)) }
             if (medication == null && "medication" in errors) Text(stringResource(R.string.record_choose_medication), color = MaterialTheme.colorScheme.error)
-            // No schedule yet for this recipient and medication: offer to make one, filled in from this form.
-            if (recipient != null && medication != null &&
-                vm.schedules.value.none { it.recipientId == recipient.id && it.medicationId == medication.id && vm.effectiveStatus(it, now) != com.yuval.medtracker.data.ScheduleStatus.ENDED }
-            ) {
-                TextButton(onClick = {
-                    nav.navigate(Routes.scheduleEdit(recipientId = recipient.id, medicationId = medication.id, amount = amount.trim(), unit = unit.trim()))
-                }) { Text(stringResource(R.string.record_make_schedule)) }
-            }
-
             // Recent-duplicate notice (separate from rule checks)
             if (duplicate != null) {
                 val mins = ((now - duplicate.givenAt.coerceAtMost(now)) / 60_000).toInt()
@@ -370,7 +367,8 @@ fun RecordScreen(
             if (medication != null) {
                 // 3. Dose
                 SectionTitle(stringResource(R.string.record_dose))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val doseOpen = editingDose || amount.isBlank() || "amount" in errors
+                if (doseOpen) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { amount = it },
@@ -395,17 +393,29 @@ fun RecordScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                // The chosen dose as a picture (pills, drops), or the medication's own icon.
-                if (amount.isNotBlank()) DoseIcons(medication, amount, unit, 24.dp)
-                if (medication.quickPicks.isNotEmpty()) {
+                if (doseOpen && medication.quickPicks.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         medication.quickPicks.forEach { q ->
                             FilterChip(
                                 selected = amount.trim() == q,
                                 onClick = { amount = q },
-                                leadingIcon = { DoseIcons(medication, q, medication.unit, 16.dp) },
                                 label = { Text("$q ${medication.unit}".trim()) },
                             )
+                        }
+                    }
+                }
+                // The dose once: its picture and text, with Change (or Done while changing).
+                if (amount.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        DoseIcons(medication, amount, unit, 22.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            stringResource(R.string.dose_value, amount.trim(), unit.trim().ifBlank { medication.unit }).trim(),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { editingDose = !editingDose }) {
+                            Text(stringResource(if (editingDose) R.string.record_dose_done else R.string.record_dose_change))
                         }
                     }
                 }
@@ -445,9 +455,25 @@ fun RecordScreen(
                 onHeld = { save(anyway = false, fromHold = true) },
                 onDone = { finish() },
             )
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { showCustomTime = true }) { Text(stringResource(R.string.record_edit_time)) }
                 if (fixedTime != null) TextButton(onClick = { fixedTime = null }) { Text(stringResource(R.string.record_back_to_now)) }
+                Spacer(Modifier.weight(1f))
+                // More options below the fold: one tap scrolls to them.
+                if (scroll.canScrollForward) {
+                    TextButton(onClick = { scrollScope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
+                        Text(stringResource(R.string.record_more_below), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            androidx.compose.material3.HorizontalDivider()
+            // No schedule yet for this recipient and medication: offer to make one, filled in from this form.
+            if (recipient != null && medication != null &&
+                vm.schedules.value.none { it.recipientId == recipient.id && it.medicationId == medication.id && vm.effectiveStatus(it, now) != com.yuval.medtracker.data.ScheduleStatus.ENDED }
+            ) {
+                TextButton(onClick = {
+                    nav.navigate(Routes.scheduleEdit(recipientId = recipient.id, medicationId = medication.id, amount = amount.trim(), unit = unit.trim()))
+                }) { Text(stringResource(R.string.record_make_schedule)) }
             }
 
             // Schedule slot link
@@ -927,15 +953,21 @@ private fun MedTile(m: Medication, selected: Boolean, modifier: Modifier, onClic
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
     Row(
         modifier
-            .heightIn(min = 56.dp)
+            .height(40.dp)
             .clip(shape)
             .background(if (selected) c.secondaryContainer else c.surface)
             .border(if (selected) 2.dp else 1.dp, if (selected) c.primary else c.outlineVariant, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MedIconLead(m, 26.dp)
-        Text(m.name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2)
+        MedIconLead(m, 18.dp)
+        Text(
+            m.name,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
     }
 }
