@@ -49,6 +49,7 @@
     <string name="update_notes_title">What\'s new in %1$s</string>
     <string name="update_no_notes">No notes for this version.</string>
     <string name="about_whats_new">What\'s new</string>
+    <string name="whatsnew_3_25">• Update now checks once more before downloading, so it always gets the newest version</string>
     <string name="whatsnew_3_24">• Updates: the app checks for new versions and shows a banner on Today; Update downloads and installs it. Also under Settings › About</string>
     <string name="whatsnew_3_23">• Day-end review: Record all, next to Skip all. Untick any dose to leave it out, and record each at its usual time or at a time you pick</string>
     <string name="whatsnew_3_22">• Schedule notes: a short note on any schedule (e.g. "with food"), and optionally alternating locations (left, right…) and a use count (#1–#4), shown next to the dose on Today, Schedules, Record, History and reminders\n• Skipping or leaving a dose as not recorded asks whether the side and count still move on</string>

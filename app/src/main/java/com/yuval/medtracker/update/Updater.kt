@@ -123,20 +123,34 @@ object Updater {
     private fun apkFile(c: Context, version: String): File =
         File(c.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "MedTracker-$version.apk")
 
+    /**
+     * Update: first asks GitHub once more for the newest release, so a version that came out since
+     * the last check is fetched straight away; if that check fails, downloads [r] as shown.
+     */
     fun download(c: Context, r: Release) {
         val app = c.applicationContext
         if (_state.value is State.Downloading) return
+        _state.value = State.Downloading(r, 0f)
+        downloading = scope.launch {
+            val newest = (runCatching { fetch(app) }.getOrNull() as? State.Available)?.release
+            val target = newest?.takeIf { Versions.isNewer(it.version, r.version) } ?: r
+            if (newest != null) prefs(app).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply()
+            startDownload(app, target)
+        }
+    }
+
+    private fun startDownload(app: Context, r: Release) {
         val dm = app.getSystemService(DownloadManager::class.java)
         val file = apkFile(app, r.version)
         // Already downloaded (e.g. it finished while MedTracker was in the background): straight to the installer.
-        if (file.exists() && r.size > 0 && file.length() == r.size) { install(app, file); return }
+        if (file.exists() && r.size > 0 && file.length() == r.size) { _state.value = State.Available(r); install(app, file); return }
         app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.listFiles()?.forEach { f -> if (f.name.endsWith(".apk")) f.delete() }
         val req = DownloadManager.Request(r.url.toUri())
             .setTitle("MedTracker ${r.version}")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationUri(Uri.fromFile(file))
-        val id = dm.enqueue(req)
+        val id = runCatching { dm.enqueue(req) }.getOrElse { _state.value = State.Failed; return }
         downloadId = id
         _state.value = State.Downloading(r, 0f)
         downloading = scope.launch {
