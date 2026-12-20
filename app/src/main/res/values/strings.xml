@@ -34,6 +34,7 @@
     <string name="action_unfold">Unfold</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_whats_new">What\'s new</string>
+    <string name="whatsnew_3_23">• Day-end review: Record all, next to Skip all. Untick any dose to leave it out, and record each at its usual time or at a time you pick</string>
     <string name="whatsnew_3_22">• Schedule notes: a short note on any schedule (e.g. "with food"), and optionally alternating locations (left, right…) and a use count (#1–#4), shown next to the dose on Today, Schedules, Record, History and reminders\n• Skipping or leaving a dose as not recorded asks whether the side and count still move on</string>
     <string name="whatsnew_3_21">• Record lists recipients in the same order as Today\n• Choosing another recipient on Record clears the medication</string>
     <string name="whatsnew_3_20">• Record is more compact, so the hold button stays on screen: smaller medication buttons, and the dose on one line with Change\n• Make a schedule… and the other options are below the button (More below)</string>
@@ -701,6 +702,13 @@
     <string name="review_record_late">Record late</string>
     <string name="review_leave">Leave as not recorded</string>
     <string name="review_skip_all">Skip all</string>
+    <string name="review_record_all">Record all</string>
+    <string name="review_all_doses">Doses</string>
+    <string name="review_all_time">Time given</string>
+    <string name="review_all_usual">Each at its usual time</string>
+    <string name="review_all_pick">At a time I pick</string>
+    <string name="review_all_pick_hint">Each dose on the day it was due</string>
+    <string name="review_all_record_n">Record %1$d</string>
     <plurals name="review_skipped_n">
         <item quantity="one">%d slot skipped</item>
         <item quantity="other">%d slots skipped</item>

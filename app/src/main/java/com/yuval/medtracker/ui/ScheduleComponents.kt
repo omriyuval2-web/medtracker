@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -81,6 +82,13 @@ fun SlotView.recordable() = status == SlotStatus.UPCOMING || status == SlotStatu
  */
 @Composable
 fun rememberSlotRecorder(onCommitted: (List<SlotView>) -> Unit = {}): (List<SlotView>) -> Unit {
+    val record = rememberSlotRecorderAt(onCommitted)
+    return { views -> val now = System.currentTimeMillis(); record(views) { now } }
+}
+
+/** Like [rememberSlotRecorder], with each slot recorded at the time the second argument gives it. */
+@Composable
+fun rememberSlotRecorderAt(onCommitted: (List<SlotView>) -> Unit = {}): (List<SlotView>, (SlotView) -> Long) -> Unit {
     val vm = LocalAppViewModel.current
     val messages = LocalAppMessages.current
     val context = LocalContext.current
@@ -118,8 +126,8 @@ fun rememberSlotRecorder(onCommitted: (List<SlotView>) -> Unit = {}): (List<Slot
         )
     }
 
-    return { views ->
-        val plan = vm.planSlotRecords(views.filter { it.recordable() }, System.currentTimeMillis())
+    return { views, atFor ->
+        val plan = vm.planSlotRecords(views.filter { it.recordable() }, atFor)
         if (plan.isNotEmpty()) {
             if (plan.any { it.violated.isNotEmpty() }) pending = plan else commit(plan)
         }
@@ -703,6 +711,9 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
     val unanswered = items.filter { it.state?.reviewed != true }
     // Skip or leave as not recorded on a schedule with a rotating note: ask whether it still moves on.
     var asking by remember { mutableStateOf<Pair<SlotView, Boolean>?>(null) }
+    var recordingAll by remember { mutableStateOf(false) }
+    val recordAt = rememberSlotRecorderAt()
+    if (recordingAll) RecordAllDialog(unanswered, onRecord = { views, atFor -> recordAt(views, atFor) }, onDismiss = { recordingAll = false })
     asking?.let { (v, skip) ->
         if (skip) SkipDialog(
             onSkip = { r, l, u -> vm.skipSlot(v, r, l, u) },
@@ -715,6 +726,8 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.review_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 if (unanswered.size >= 2) {
+                    androidx.compose.material3.FilledTonalButton(onClick = { recordingAll = true }) { Text(stringResource(R.string.review_record_all)) }
+                    Spacer(Modifier.width(6.dp))
                     OutlinedButton(onClick = {
                         unanswered.forEach { vm.skipSlot(it, "") }
                         messages.show(context.resources.getQuantityString(R.plurals.review_skipped_n, unanswered.size, unanswered.size))
@@ -759,6 +772,87 @@ fun ReviewCard(items: List<SlotView>, onRecordLate: (SlotView) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * The day-end review's Record all: every waiting dose, ticked, and the time each is recorded at,
+ * either its usual reminder time or one clock time picked here, each on the day it was due
+ * (never later than now).
+ */
+@Composable
+fun RecordAllDialog(items: List<SlotView>, onRecord: (List<SlotView>, (SlotView) -> Long) -> Unit, onDismiss: () -> Unit) {
+    val vm = LocalAppViewModel.current
+    val context = LocalContext.current
+    var unticked by remember { mutableStateOf(emptySet<String>()) }
+    var picked by remember { mutableStateOf(false) }
+    var hm by remember { mutableStateOf(java.time.LocalTime.now().withSecond(0).withNano(0)) }
+    var showTime by remember { mutableStateOf(false) }
+    val chosen = items.filter { it.slot.key !in unticked }
+    if (showTime) PickTimeDialog(hm.hour, hm.minute, onPicked = { h, m -> hm = java.time.LocalTime.of(h, m); picked = true }, onDismiss = { showTime = false })
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.review_record_all)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.review_all_doses), style = MaterialTheme.typography.titleSmall)
+                items.forEach { v ->
+                    val med = vm.medication(v.schedule.medicationId)
+                    val on = v.slot.key !in unticked
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { unticked = if (on) unticked + v.slot.key else unticked - v.slot.key },
+                    ) {
+                        androidx.compose.material3.Checkbox(on, { unticked = if (on) unticked + v.slot.key else unticked - v.slot.key })
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(
+                                R.string.review_item,
+                                vm.recipient(v.schedule.recipientId)?.name ?: "",
+                                stringResource(R.string.home_line, vm.scheduleName(v.schedule), context.doseText(v.slot.dose, med?.unit ?: "")),
+                            ))
+                            vm.slotNote(v).takeIf { it.isNotBlank() }?.let { NoteTag(it) }
+                            Text(
+                                stringResource(R.string.review_item, context.fmtDayHeader(v.slot.date), context.partName(v.slot.part)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                Text(stringResource(R.string.review_all_time), style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { picked = false }) {
+                    androidx.compose.material3.RadioButton(!picked, { picked = false })
+                    Column {
+                        Text(stringResource(R.string.review_all_usual))
+                        val usual = chosen.distinctBy { it.slot.part to fmtClock(it.slot.reminderAt) }
+                            .joinToString(", ") { context.partName(it.slot.part) + " " + fmtClock(it.slot.reminderAt) }
+                        if (usual.isNotBlank()) Text(usual, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { picked = true }) {
+                    androidx.compose.material3.RadioButton(picked, { picked = true })
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.review_all_pick))
+                        Text(stringResource(R.string.review_all_pick_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (picked) OutlinedButton(onClick = { showTime = true }) { Text("%02d:%02d".format(hm.hour, hm.minute)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = chosen.isNotEmpty(), onClick = {
+                val now = System.currentTimeMillis()
+                val time = hm
+                onRecord(chosen) { v ->
+                    val at = if (picked) v.slot.date.atTime(time).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    else v.slot.reminderAt
+                    minOf(at, now)
+                }
+                onDismiss()
+            }) { Text(stringResource(R.string.review_all_record_n, chosen.size)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 // ---- Slot actions ----

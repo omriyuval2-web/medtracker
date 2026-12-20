@@ -191,11 +191,15 @@ fun AppViewModel.slotView(key: String?, now: Long = System.currentTimeMillis()):
 data class PlannedRecord(val view: SlotView, val medication: Medication, val admin: Administration, val violated: List<RuleEngine.RuleLine>)
 
 /** The scheduled dose of each slot at [at], with the set rules each would violate (counting the others in the group). */
-fun AppViewModel.planSlotRecords(views: List<SlotView>, at: Long): List<PlannedRecord> {
+fun AppViewModel.planSlotRecords(views: List<SlotView>, at: Long): List<PlannedRecord> = planSlotRecords(views) { at }
+
+/** Like [planSlotRecords], with each slot recorded at its own time ([atFor]). */
+fun AppViewModel.planSlotRecords(views: List<SlotView>, atFor: (SlotView) -> Long): List<PlannedRecord> {
     val planned = mutableListOf<Administration>()
     return views.mapNotNull { v ->
         val med = medication(v.schedule.medicationId) ?: return@mapNotNull null
         val rid = v.schedule.recipientId
+        val at = atFor(v)
         val lines = RuleEngine.evaluate(med, relatedTo(med.id), adminsFor(rid) + planned.filter { it.recipientId == rid }, at)
             .filter { it.violated }
         val admin = Administration(
