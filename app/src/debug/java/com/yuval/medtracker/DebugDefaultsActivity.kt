@@ -110,6 +110,10 @@ class DebugDefaultsActivity : ComponentActivity() {
                     intent.getStringExtra("batch")?.let { which ->
                         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                             when (which) {
+                                "updlive" -> UpdateLivePreview()
+                                "upd1" -> UpdateCheckPreview(1)
+                                "upd2" -> UpdateCheckPreview(2)
+                                "upd3" -> UpdateCheckPreview(3)
                                 "revall1" -> ReviewRecordAllPreview(1)
                                 "revall2" -> ReviewRecordAllPreview(2)
                                 "revall3" -> ReviewRecordAllPreview(3)

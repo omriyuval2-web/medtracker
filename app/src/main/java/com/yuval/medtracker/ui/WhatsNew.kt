@@ -26,6 +26,7 @@ import com.yuval.medtracker.R
 
 /** What changed in each version, newest first (add the new version at the top with every release). */
 val WHATS_NEW = listOf(
+    "3.24" to R.string.whatsnew_3_24,
     "3.23" to R.string.whatsnew_3_23,
     "3.22" to R.string.whatsnew_3_22,
     "3.21" to R.string.whatsnew_3_21,
@@ -62,10 +63,9 @@ val WHATS_NEW = listOf(
 @Composable
 fun VersionAndWhatsNew() {
     val context = LocalContext.current
-    val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
     var open by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.about_version, version), fontWeight = FontWeight.Medium)
+        UpdateLine()
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.about_whats_new), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
             Icon(

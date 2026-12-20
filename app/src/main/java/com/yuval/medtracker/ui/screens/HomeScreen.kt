@@ -150,6 +150,7 @@ fun HomeScreen(nav: NavController) {
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(bottom = 96.dp),
         ) {
+            item(key = "update") { com.yuval.medtracker.ui.UpdateBanner(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
             item {
                 ReorderableChips(
                     items = active,

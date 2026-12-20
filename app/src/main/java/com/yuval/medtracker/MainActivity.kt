@@ -41,6 +41,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Looks for a newer version on GitHub Releases, at most every 6 hours.
+        com.yuval.medtracker.update.Updater.checkIfDue(applicationContext)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleNotificationIntent(intent)

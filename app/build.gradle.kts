@@ -17,8 +17,8 @@ android {
         applicationId = "com.yuval.medtracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 36
-        versionName = "3.23"
+        versionCode = 37
+        versionName = "3.24"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
