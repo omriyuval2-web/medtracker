@@ -46,6 +46,32 @@
         <receiver android:name=".notify.RecordActionReceiver" android:exported="false" />
         <!-- The Skip button on a schedule reminder. -->
         <receiver android:name=".notify.SkipActionReceiver" android:exported="false" />
+        <!-- Home screen widget: one in the phone's widget list, and one per starting size for "Add widget" in Settings. -->
+        <receiver android:name=".widget.DueWidgetReceiver" android:exported="true" android:label="@string/widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_due" />
+        </receiver>
+        <receiver android:name=".widget.PinSmallReceiver" android:exported="true" android:label="@string/widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pin_small" />
+        </receiver>
+        <receiver android:name=".widget.PinWideReceiver" android:exported="true" android:label="@string/widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pin_wide" />
+        </receiver>
+        <receiver android:name=".widget.PinLargeReceiver" android:exported="true" android:label="@string/widget_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pin_large" />
+        </receiver>
+        <receiver android:name=".widget.WidgetPinnedReceiver" android:exported="false" />
+        <activity
+            android:name=".widget.WidgetSetupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.MedTracker">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Shares the downloaded update APK with Android's installer. -->
         <provider
             android:name="androidx.core.content.FileProvider"

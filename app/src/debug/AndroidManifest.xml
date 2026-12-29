@@ -7,5 +7,7 @@
             android:exported="true"
             android:theme="@style/Theme.MedTracker"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Made-up data for trying the Home screen widget without signing in. -->
+        <provider android:name=".FakeWidgetData" android:authorities="${applicationId}.fakewidget" android:exported="false" android:initOrder="1" />
     </application>
 </manifest>

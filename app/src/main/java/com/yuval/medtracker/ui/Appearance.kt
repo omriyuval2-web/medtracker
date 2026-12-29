@@ -16,12 +16,14 @@ import androidx.compose.ui.res.stringResource
 import com.yuval.medtracker.R
 import com.yuval.medtracker.ui.theme.ThemeMode
 import com.yuval.medtracker.ui.theme.ThemePrefs
+import kotlinx.coroutines.launch
 
 /** Light, dark or the phone's setting: saved on this phone only. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceSetting() {
     val context = LocalContext.current.applicationContext
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val mode by ThemePrefs.state(context)
     val options = listOf(
         ThemeMode.SYSTEM to R.string.appearance_system,
@@ -33,7 +35,10 @@ fun AppearanceSetting() {
             options.forEachIndexed { i, (m, label) ->
                 SegmentedButton(
                     selected = mode == m,
-                    onClick = { ThemePrefs.set(context, m) },
+                    onClick = {
+                        ThemePrefs.set(context, m)
+                        scope.launch { com.yuval.medtracker.widget.WidgetCenter.redraw(context) }
+                    },
                     shape = SegmentedButtonDefaults.itemShape(i, options.size),
                 ) { Text(stringResource(label)) }
             }

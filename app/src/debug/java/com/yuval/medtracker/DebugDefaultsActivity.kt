@@ -110,6 +110,11 @@ class DebugDefaultsActivity : ComponentActivity() {
                     intent.getStringExtra("batch")?.let { which ->
                         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
                             when (which) {
+                                "widget1" -> WidgetPreview(1)
+                                "widget2" -> WidgetPreview(2)
+                                "widget3" -> WidgetPreview(3)
+                                "widget4" -> WidgetPreview(4)
+                                "widgetset" -> com.yuval.medtracker.widget.WidgetSetting()
                                 "updlive" -> UpdateLivePreview()
                                 "upd1" -> UpdateCheckPreview(1)
                                 "upd2" -> UpdateCheckPreview(2)

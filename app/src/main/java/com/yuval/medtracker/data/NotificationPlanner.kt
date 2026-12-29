@@ -49,6 +49,8 @@ data class PlannerInput(
     val admins: List<Administration>,
     /** Relationship rules between two medications. */
     val relationships: List<MedRelationship> = emptyList(),
+    /** This member's default recipient order (used by the Home screen widget). */
+    val recipientOrder: List<String> = emptyList(),
 )
 
 /** Works out notifications from the synced data. Pure logic, so it can be unit tested. */

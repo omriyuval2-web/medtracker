@@ -346,10 +346,10 @@ class TodayPalette(val none: Color, val due: Color, val recorded: Color, val mis
 }
 
 @Composable
-fun todayPalette(): TodayPalette {
-    val c = MaterialTheme.colorScheme
-    val dark = com.yuval.medtracker.ui.theme.LocalIsDark.current
-    val status = LocalStatusColors.current
+fun todayPalette(): TodayPalette =
+    todayPalette(MaterialTheme.colorScheme, com.yuval.medtracker.ui.theme.LocalIsDark.current, LocalStatusColors.current)
+
+fun todayPalette(c: androidx.compose.material3.ColorScheme, dark: Boolean, status: com.yuval.medtracker.ui.theme.StatusColors): TodayPalette {
     val recorded = if (dark) androidx.compose.ui.graphics.lerp(c.primaryContainer, c.primary, 0.2f) else c.primaryContainer
     return TodayPalette(
         none = c.surface,

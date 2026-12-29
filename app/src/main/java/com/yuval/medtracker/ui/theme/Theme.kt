@@ -26,7 +26,7 @@ data class StatusColors(
     val onAmberContainer: Color,
 )
 
-private val LightStatus = StatusColors(
+internal val LightStatus = StatusColors(
     clear = Color(0xFF5F6368),
     clearContainer = Color(0xFFEEEFF1),
     amber = Color(0xFF9A5B00),
@@ -34,7 +34,7 @@ private val LightStatus = StatusColors(
     onAmberContainer = Color(0xFF4A2C00),
 )
 
-private val DarkStatus = StatusColors(
+internal val DarkStatus = StatusColors(
     clear = Color(0xFFB0B4BA),
     clearContainer = Color(0xFF2E3134),
     amber = Color(0xFFFFB951),
@@ -44,7 +44,7 @@ private val DarkStatus = StatusColors(
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Color(0xFF3949AB),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFDDE1FF),
@@ -59,7 +59,7 @@ private val LightColors = lightColorScheme(
     onErrorContainer = Color(0xFF410E0B),
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFFB9C3FF),
     onPrimary = Color(0xFF08218A),
     primaryContainer = Color(0xFF2536A0),

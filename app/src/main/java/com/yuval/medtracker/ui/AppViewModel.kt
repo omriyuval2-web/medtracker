@@ -171,6 +171,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             schedules = schedules.value,
             slotStates = slotStates.value,
             admins = administrations.value,
+            recipientOrder = members.value.firstOrNull { it.uid == u.uid }?.recipientOrder.orEmpty(),
         )
     }
 
@@ -184,8 +185,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .onEach {
                 val input = plannerInput()
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                    if (input != null) com.yuval.medtracker.notify.NotificationCenter.apply(app, input)
-                    else if (user.value == null) com.yuval.medtracker.notify.NotificationCenter.apply(app, null)
+                    if (input != null) com.yuval.medtracker.notify.NotificationCenter.applyAll(app, input)
+                    else if (user.value == null) com.yuval.medtracker.notify.NotificationCenter.applyAll(app, null)
                 }
             }
             .launchIn(viewModelScope)

@@ -173,6 +173,12 @@ fun HouseholdScreen(nav: NavController) {
             SectionTitle(stringResource(R.string.appearance_title))
             com.yuval.medtracker.ui.AppearanceSetting()
 
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SectionTitle(stringResource(R.string.widget_setting_title))
+            com.yuval.medtracker.widget.WidgetSetting()
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
             SectionTitle(stringResource(R.string.about_title))
             Text(stringResource(R.string.about_text))
             com.yuval.medtracker.ui.VersionAndWhatsNew()

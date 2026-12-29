@@ -17,8 +17,8 @@ android {
         applicationId = "com.yuval.medtracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 38
-        versionName = "3.25"
+        versionCode = 39
+        versionName = "3.26"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -73,6 +73,10 @@ dependencies {
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
+
+    // Home screen widget
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     testImplementation("junit:junit:4.13.2")
 }

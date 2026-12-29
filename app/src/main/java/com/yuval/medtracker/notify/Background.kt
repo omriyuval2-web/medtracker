@@ -17,7 +17,13 @@ import com.yuval.medtracker.data.PlannerInput
 import com.yuval.medtracker.data.ScheduleEngine
 import com.yuval.medtracker.data.SlotRecording
 import com.yuval.medtracker.data.SlotState
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
+import com.yuval.medtracker.data.EditEntry
+import com.yuval.medtracker.data.EditFields
+import com.yuval.medtracker.data.FieldChange
+import com.yuval.medtracker.data.ScheduleNotes
+import com.yuval.medtracker.data.SlotView
 import com.yuval.medtracker.data.toAdministration
 import com.yuval.medtracker.data.toHousehold
 import com.yuval.medtracker.data.toMap
@@ -73,20 +79,47 @@ object BackgroundData {
                 slotStates = ref.collection("slotStates").get().await().documents.map { it.toSlotState() }.associateBy { it.key },
                 admins = ref.collection("administrations").whereGreaterThanOrEqualTo("givenAt", now - HISTORY_MS).get().await()
                     .documents.map { it.toAdministration() },
+                recipientOrder = me?.recipientOrder.orEmpty(),
             )
             val name = me?.name?.takeIf { it.isNotBlank() } ?: user.displayName?.takeIf { it.isNotBlank() } ?: user.email ?: ""
             Loaded(household.id, input, name)
         }.onFailure { Log.w(TAG, "could not load", it) }.getOrNull()
     }
 
+    /** Saves the scheduled doses of [views] at [now]; the caller has already checked the set rules. */
+    fun record(loaded: Loaded, views: List<SlotView>, now: Long): List<Administration> {
+        val input = loaded.input
+        val meds = input.medications.associateBy { it.id }
+        val col = Firebase.firestore.collection("households").document(loaded.hid).collection("administrations")
+        val written = mutableListOf<Administration>()
+        views.forEach { v ->
+            val med = meds.getValue(v.schedule.medicationId)
+            val doc = col.document()
+            val a = ScheduleNotes.stamp(
+                SlotRecording.entry(v, med, now, doc.id, input.myUid, loaded.myName, emptyList()),
+                v.schedule, input.admins + written, input.slotStates.values.toList(),
+            )
+            doc.set(a.toMap())
+            written += a
+        }
+        return written
+    }
+
+    /** Undoes a dose just recorded: marks it deleted, with a line in its history, as Undo does in the app. */
+    fun undo(loaded: Loaded, adminId: String) {
+        val edit = EditEntry(System.currentTimeMillis(), loaded.myName, listOf(FieldChange(EditFields.DELETED, "", "")))
+        Firebase.firestore.collection("households").document(loaded.hid).collection("administrations").document(adminId)
+            .update(mapOf("deleted" to true, "edits" to FieldValue.arrayUnion(edit.toMap())))
+    }
+
     /** Loads fresh data and applies the plan. */
     suspend fun refresh(context: Context) {
         if (Firebase.auth.currentUser == null) {
-            NotificationCenter.apply(context, null)
+            NotificationCenter.applyAll(context, null)
             return
         }
         val loaded = withTimeoutOrNull(20_000) { load() } ?: return
-        NotificationCenter.apply(context, loaded.input)
+        NotificationCenter.applyAll(context, loaded.input)
     }
 }
 
@@ -129,7 +162,7 @@ class RecordActionReceiver : BroadcastReceiver() {
             val p = NotificationPlanner.plan(input).firstOrNull { it.key == key && it.kind == NotifKind.SCHEDULE_REMINDER }
             if (p == null || !p.recordable) {
                 // Something changed (recorded elsewhere, or a dose would now violate a set rule): just refresh.
-                NotificationCenter.apply(app, input)
+                NotificationCenter.applyAll(app, input)
                 return@runAsync
             }
             val recorded = ScheduleEngine.recordedSlots(input.admins)
@@ -144,25 +177,14 @@ class RecordActionReceiver : BroadcastReceiver() {
             val live = input.admins.filter { !it.deleted }
             val now = System.currentTimeMillis()
             if (!SlotRecording.noneWouldViolate(views, meds, input.relationships, live, now)) {
-                NotificationCenter.apply(app, input)
+                NotificationCenter.applyAll(app, input)
                 return@runAsync
             }
-            val col = Firebase.firestore.collection("households").document(loaded.hid).collection("administrations")
-            val written = mutableListOf<Administration>()
-            views.forEach { v ->
-                val med = meds.getValue(v.schedule.medicationId)
-                val doc = col.document()
-                val a = com.yuval.medtracker.data.ScheduleNotes.stamp(
-                    SlotRecording.entry(v, med, now, doc.id, input.myUid, loaded.myName, emptyList()),
-                    v.schedule, input.admins + written, input.slotStates.values.toList(),
-                )
-                doc.set(a.toMap())
-                written += a
-            }
+            val written = BackgroundData.record(loaded, views, now)
             NotificationCenter.cancel(app, key)
             // Give the writes a moment to reach the server so the other phone clears too.
             withTimeoutOrNull(8_000) { Firebase.firestore.waitForPendingWrites().await() }
-            NotificationCenter.apply(app, input.copy(admins = input.admins + written, now = System.currentTimeMillis()))
+            NotificationCenter.applyAll(app, input.copy(admins = input.admins + written, now = System.currentTimeMillis()))
         }
     }
 }
@@ -178,7 +200,7 @@ class SkipActionReceiver : BroadcastReceiver() {
             val input = loaded.input
             val p = NotificationPlanner.plan(input).firstOrNull { it.key == key && it.kind == NotifKind.SCHEDULE_REMINDER }
             if (p == null) {
-                NotificationCenter.apply(app, input)
+                NotificationCenter.applyAll(app, input)
                 return@runAsync
             }
             val recorded = ScheduleEngine.recordedSlots(input.admins)
@@ -202,7 +224,7 @@ class SkipActionReceiver : BroadcastReceiver() {
             NotificationCenter.cancel(app, key)
             // Give the writes a moment to reach the server so the other phone clears too.
             withTimeoutOrNull(8_000) { Firebase.firestore.waitForPendingWrites().await() }
-            NotificationCenter.apply(app, input.copy(slotStates = states, now = System.currentTimeMillis()))
+            NotificationCenter.applyAll(app, input.copy(slotStates = states, now = System.currentTimeMillis()))
         }
     }
 }

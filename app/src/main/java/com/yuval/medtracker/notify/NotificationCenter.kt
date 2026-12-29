@@ -76,6 +76,12 @@ object NotificationCenter {
 
     private fun idOf(key: String) = key.hashCode()
 
+    /** Applies a fresh plan to the notifications and to the Home screen widgets. [input] null means signed out. */
+    suspend fun applyAll(context: Context, input: PlannerInput?) {
+        apply(context, input)
+        com.yuval.medtracker.widget.WidgetCenter.push(context, input)
+    }
+
     /** Applies a fresh plan. [input] null means signed out: clear everything. */
     fun apply(context: Context, input: PlannerInput?) = synchronized(lock) {
         val nm = NotificationManagerCompat.from(context)
@@ -122,6 +128,10 @@ object NotificationCenter {
 
         var wake = NotificationPlanner.nextWake(plan, input.now, input.zone)
         if (active.any { it.kind != NotifKind.RULE_CLEAR }) wake = minOf(wake, input.now + RECHECK_MS)
+        // A Home screen widget is redrawn when a dose becomes due or missed.
+        if (com.yuval.medtracker.widget.WidgetCenter.hasWidgets(context)) {
+            com.yuval.medtracker.data.WidgetPlanner.nextChange(input)?.let { wake = minOf(wake, it) }
+        }
         setAlarm(context, wake)
     }
 
